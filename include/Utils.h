@@ -31,6 +31,21 @@ std::string joinInts(const std::vector<int>& values, char delimiter);
 /** Notīra tekstu un pārbauda, ka tas nav tukšs un nesatur faila atdalītāju '|'. Met std::invalid_argument. */
 std::string cleanText(const std::string& value, const std::string& fieldName);
 
+/** Mēģina pārvērst tekstu veselā skaitlī. Atgriež false, ja teksts nav korekts skaitlis. */
+bool parseInt(const std::string& text, int& result);
+
+/** Mēģina pārvērst tekstu decimālskaitlī (pieņem gan punktu, gan komatu). */
+bool parseDouble(const std::string& text, double& result);
+
+/** Pārvērš tekstu veselā skaitlī vai met std::invalid_argument ar lauka nosaukumu. */
+int toInt(const std::string& text, const std::string& fieldName);
+
+/** Pārvērš tekstu decimālskaitlī vai met std::invalid_argument ar lauka nosaukumu. */
+double toDouble(const std::string& text, const std::string& fieldName);
+
+/** Formatē summu ar diviem cipariem aiz komata un valūtu, piemēram, "29.90 EUR". */
+std::string formatMoney(double amount);
+
 }  // namespace Utils
 
 #endif

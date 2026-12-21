@@ -83,4 +83,63 @@ std::string cleanText(const std::string& value, const std::string& fieldName) {
     return clean;
 }
 
+bool parseInt(const std::string& text, int& result) {
+    std::string clean = trim(text);
+    if (clean.empty()) {
+        return false;
+    }
+    try {
+        std::size_t used = 0;
+        int value = std::stoi(clean, &used);
+        if (used != clean.size()) {
+            return false;
+        }
+        result = value;
+        return true;
+    } catch (const std::exception&) {
+        return false;
+    }
+}
+
+bool parseDouble(const std::string& text, double& result) {
+    std::string clean = trim(text);
+    std::replace(clean.begin(), clean.end(), ',', '.');
+    if (clean.empty()) {
+        return false;
+    }
+    try {
+        std::size_t used = 0;
+        double value = std::stod(clean, &used);
+        if (used != clean.size() || !std::isfinite(value)) {
+            return false;
+        }
+        result = value;
+        return true;
+    } catch (const std::exception&) {
+        return false;
+    }
+}
+
+int toInt(const std::string& text, const std::string& fieldName) {
+    int value = 0;
+    if (!parseInt(text, value)) {
+        throw std::invalid_argument(fieldName + " nav korekts vesels skaitlis: " + text);
+    }
+    return value;
+}
+
+double toDouble(const std::string& text, const std::string& fieldName) {
+    double value = 0.0;
+    if (!parseDouble(text, value)) {
+        throw std::invalid_argument(fieldName + " nav korekts skaitlis: " + text);
+    }
+    return value;
+}
+
+std::string formatMoney(double amount) {
+    std::ostringstream stream;
+    stream << std::fixed << std::setprecision(2) << amount << " EUR";
+    return stream.str();
+}
+
 }  // namespace Utils

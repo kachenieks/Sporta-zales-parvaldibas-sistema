@@ -33,10 +33,26 @@ void testUtilsText() {
     assert(Utils::joinInts({}, ',').empty());
 }
 
+void testUtilsNumbers() {
+    int number = 0;
+    assert(Utils::parseInt(" 42 ", number) && number == 42);
+    assert(!Utils::parseInt("12abc", number));
+    assert(!Utils::parseInt("", number));
+    assert(!Utils::parseInt("99999999999999", number));
+
+    double value = 0.0;
+    assert(Utils::parseDouble("12,5", value) && value == 12.5);
+    assert(!Utils::parseDouble("abc", value));
+    assert(!Utils::parseDouble("nan", value));
+    assert(Utils::formatMoney(29.9) == "29.90 EUR");
+    assert(throwsInvalidArgument([] { Utils::toInt("x", "Lauks"); }));
+}
+
 }  // namespace
 
 int main() {
     testUtilsText();
+    testUtilsNumbers();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
