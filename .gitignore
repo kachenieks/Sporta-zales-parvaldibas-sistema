@@ -1,0 +1,13 @@
+# Kompilēšanas rezultāti
+build/
+*.o
+*.d
+
+# Programmas darbības laikā izveidotie datu faili (reāli klientu dati nav jāglabā repozitorijā)
+data/*.txt
+tests/data/*.txt
+
+# Redaktoru faili
+.vscode/
+.idea/
+.DS_Store
