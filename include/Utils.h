@@ -43,6 +43,24 @@ int toInt(const std::string& text, const std::string& fieldName);
 /** Pārvērš tekstu decimālskaitlī vai met std::invalid_argument ar lauka nosaukumu. */
 double toDouble(const std::string& text, const std::string& fieldName);
 
+/** Pārbauda datumu formātā GGGG-MM-DD, ņemot vērā mēnešu garumus un garos gadus. */
+bool isValidDate(const std::string& date);
+
+/** Pārbauda laiku formātā HH:MM. */
+bool isValidTime(const std::string& time);
+
+/** Pārbauda datumu un laiku formātā GGGG-MM-DD HH:MM. */
+bool isValidDateTime(const std::string& dateTime);
+
+/** Atgriež šodienas datumu formātā GGGG-MM-DD. */
+std::string getToday();
+
+/** Atgriež pašreizējo datumu un laiku formātā GGGG-MM-DD HH:MM. */
+std::string getNow();
+
+/** Pieskaita datumam norādīto dienu skaitu (var būt negatīvs). Met std::invalid_argument, ja datums nav korekts. */
+std::string addDays(const std::string& date, int days);
+
 /** Formatē summu ar diviem cipariem aiz komata un valūtu, piemēram, "29.90 EUR". */
 std::string formatMoney(double amount);
 

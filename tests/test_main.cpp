@@ -48,11 +48,35 @@ void testUtilsNumbers() {
     assert(throwsInvalidArgument([] { Utils::toInt("x", "Lauks"); }));
 }
 
+void testUtilsDates() {
+    assert(Utils::isValidDate("2026-03-15"));
+    assert(Utils::isValidDate("2028-02-29"));
+    assert(!Utils::isValidDate("2027-02-29"));
+    assert(!Utils::isValidDate("2026-13-01"));
+    assert(!Utils::isValidDate("2026-04-31"));
+    assert(!Utils::isValidDate("15.03.2026"));
+    assert(!Utils::isValidDate(""));
+    assert(Utils::isValidTime("00:00") && Utils::isValidTime("23:59"));
+    assert(!Utils::isValidTime("24:00") && !Utils::isValidTime("12:60") && !Utils::isValidTime("9:30"));
+    assert(Utils::isValidDateTime("2026-03-15 18:30"));
+    assert(!Utils::isValidDateTime("2026-03-15T18:30"));
+
+    assert(Utils::addDays("2026-01-31", 1) == "2026-02-01");
+    assert(Utils::addDays("2026-12-31", 1) == "2027-01-01");
+    assert(Utils::addDays("2028-02-28", 1) == "2028-02-29");
+    assert(Utils::addDays("2026-03-01", -1) == "2026-02-28");
+    assert(Utils::addDays("2026-01-01", 29) == "2026-01-30");
+    assert(throwsInvalidArgument([] { Utils::addDays("slikts", 1); }));
+    assert(Utils::isValidDate(Utils::getToday()));
+    assert(Utils::isValidDateTime(Utils::getNow()));
+}
+
 }  // namespace
 
 int main() {
     testUtilsText();
     testUtilsNumbers();
+    testUtilsDates();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }

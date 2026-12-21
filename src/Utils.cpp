@@ -16,6 +16,35 @@
 
 namespace Utils {
 
+namespace {
+
+bool isLeapYear(int year) {
+    return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+}
+
+int daysInMonth(int year, int month) {
+    static const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (month == 2 && isLeapYear(year)) {
+        return 29;
+    }
+    return days[month - 1];
+}
+
+bool allDigits(const std::string& text) {
+    return std::all_of(text.begin(), text.end(),
+                       [](unsigned char c) { return std::isdigit(c) != 0; });
+}
+
+std::string formatCurrentTime(const char* format) {
+    std::time_t now = std::time(nullptr);
+    std::tm* local = std::localtime(&now);
+    char buffer[32];
+    std::strftime(buffer, sizeof(buffer), format, local);
+    return buffer;
+}
+
+}  // namespace
+
 std::string trim(const std::string& text) {
     const char* spaces = " \t\r\n";
     std::size_t first = text.find_first_not_of(spaces);
@@ -134,6 +163,69 @@ double toDouble(const std::string& text, const std::string& fieldName) {
         throw std::invalid_argument(fieldName + " nav korekts skaitlis: " + text);
     }
     return value;
+}
+
+bool isValidDate(const std::string& date) {
+    if (date.size() != 10 || date[4] != '-' || date[7] != '-') {
+        return false;
+    }
+    std::string yearText = date.substr(0, 4);
+    std::string monthText = date.substr(5, 2);
+    std::string dayText = date.substr(8, 2);
+    if (!allDigits(yearText) || !allDigits(monthText) || !allDigits(dayText)) {
+        return false;
+    }
+    int year = std::stoi(yearText);
+    int month = std::stoi(monthText);
+    int day = std::stoi(dayText);
+    if (year < 1900 || year > 2200 || month < 1 || month > 12 || day < 1) {
+        return false;
+    }
+    return day <= daysInMonth(year, month);
+}
+
+bool isValidTime(const std::string& time) {
+    if (time.size() != 5 || time[2] != ':') {
+        return false;
+    }
+    std::string hourText = time.substr(0, 2);
+    std::string minuteText = time.substr(3, 2);
+    if (!allDigits(hourText) || !allDigits(minuteText)) {
+        return false;
+    }
+    return std::stoi(hourText) < 24 && std::stoi(minuteText) < 60;
+}
+
+bool isValidDateTime(const std::string& dateTime) {
+    if (dateTime.size() != 16 || dateTime[10] != ' ') {
+        return false;
+    }
+    return isValidDate(dateTime.substr(0, 10)) && isValidTime(dateTime.substr(11, 5));
+}
+
+std::string getToday() {
+    return formatCurrentTime("%Y-%m-%d");
+}
+
+std::string getNow() {
+    return formatCurrentTime("%Y-%m-%d %H:%M");
+}
+
+std::string addDays(const std::string& date, int days) {
+    if (!isValidDate(date)) {
+        throw std::invalid_argument("Nederīgs datums: " + date);
+    }
+    std::tm moment{};
+    moment.tm_year = std::stoi(date.substr(0, 4)) - 1900;
+    moment.tm_mon = std::stoi(date.substr(5, 2)) - 1;
+    moment.tm_mday = std::stoi(date.substr(8, 2)) + days;
+    // Pusdienlaiks novērš problēmas ar vasaras/ziemas laika maiņu.
+    moment.tm_hour = 12;
+    moment.tm_isdst = -1;
+    std::mktime(&moment);
+    char buffer[16];
+    std::strftime(buffer, sizeof(buffer), "%Y-%m-%d", &moment);
+    return buffer;
 }
 
 std::string formatMoney(double amount) {
