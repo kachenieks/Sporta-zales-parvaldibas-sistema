@@ -1,7 +1,42 @@
+#include <cassert>
 #include <iostream>
+#include <stdexcept>
+#include <string>
+
+#include "Utils.h"
+
+namespace {
+
+/** Pārbauda, ka darbība met std::invalid_argument. */
+template <typename Action>
+bool throwsInvalidArgument(Action action) {
+    try {
+        action();
+    } catch (const std::invalid_argument&) {
+        return true;
+    }
+    return false;
+}
+
+void testUtilsText() {
+    assert(Utils::trim("  teksts \t\n") == "teksts");
+    assert(Utils::trim("   ").empty());
+    assert(Utils::toLower("ABC def") == "abc def");
+    assert(Utils::containsIgnoreCase("Jānis Bērziņš", "BĒRZ") == false);
+    assert(Utils::containsIgnoreCase("Janis Berzins", "BERZ"));
+    assert(Utils::containsIgnoreCase("abc", ""));
+
+    std::vector<std::string> parts = Utils::split("a||c|", '|');
+    assert(parts.size() == 4);
+    assert(parts[1].empty() && parts[3].empty());
+    assert(Utils::joinInts({1, 2, 3}, ',') == "1,2,3");
+    assert(Utils::joinInts({}, ',').empty());
+}
+
+}  // namespace
 
 int main() {
-    static_assert(__cplusplus >= 201703L, "Nepieciešams C++17 vai jaunāks.");
-    std::cout << "Sākotnējā kompilēšanas pārbaude veiksmīga.\n";
+    testUtilsText();
+    std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
