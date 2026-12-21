@@ -203,6 +203,24 @@ bool isValidDateTime(const std::string& dateTime) {
     return isValidDate(dateTime.substr(0, 10)) && isValidTime(dateTime.substr(11, 5));
 }
 
+bool isValidPhone(const std::string& phone) {
+    int digits = 0;
+    for (char c : phone) {
+        if (std::isdigit(static_cast<unsigned char>(c)) != 0) {
+            ++digits;
+        } else if (c != '+' && c != ' ' && c != '-') {
+            return false;
+        }
+    }
+    return digits >= 6 && phone.size() <= 20;
+}
+
+bool isValidEmail(const std::string& email) {
+    std::size_t at = email.find('@');
+    return at != std::string::npos && at > 0 && email.find('.', at) != std::string::npos &&
+           email.find(' ') == std::string::npos && email.find('|') == std::string::npos;
+}
+
 std::string getToday() {
     return formatCurrentTime("%Y-%m-%d");
 }

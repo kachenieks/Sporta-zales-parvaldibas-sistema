@@ -71,12 +71,25 @@ void testUtilsDates() {
     assert(Utils::isValidDateTime(Utils::getNow()));
 }
 
+void testUtilsValidation() {
+    assert(Utils::isValidPhone("+371 20000001"));
+    assert(!Utils::isValidPhone("123"));
+    assert(!Utils::isValidPhone("2000abcd0001"));
+    assert(Utils::isValidEmail("a@b.lv"));
+    assert(!Utils::isValidEmail("a@blv"));
+    assert(!Utils::isValidEmail("@b.lv"));
+    assert(Utils::cleanText("  Jānis ", "Vārds") == "Jānis");
+    assert(throwsInvalidArgument([] { Utils::cleanText("   ", "Vārds"); }));
+    assert(throwsInvalidArgument([] { Utils::cleanText("a|b", "Vārds"); }));
+}
+
 }  // namespace
 
 int main() {
     testUtilsText();
     testUtilsNumbers();
     testUtilsDates();
+    testUtilsValidation();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }

@@ -52,6 +52,12 @@ bool isValidTime(const std::string& time);
 /** Pārbauda datumu un laiku formātā GGGG-MM-DD HH:MM. */
 bool isValidDateTime(const std::string& dateTime);
 
+/** Pārbauda tālruņa numuru: tikai cipari, +, atstarpes un domuzīmes, vismaz 6 cipari. */
+bool isValidPhone(const std::string& phone);
+
+/** Pārbauda e-pasta adresi: teksts pirms '@', punkts pēc '@', bez atstarpēm. */
+bool isValidEmail(const std::string& email);
+
 /** Atgriež šodienas datumu formātā GGGG-MM-DD. */
 std::string getToday();
 
