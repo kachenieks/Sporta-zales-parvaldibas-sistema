@@ -10,6 +10,18 @@
  */
 namespace Utils {
 
+/** Izņēmums, ko met ievades funkcijas, kad ievades plūsma ir beigusies (piemēram, Ctrl+D). */
+class InputEndedError : public std::runtime_error {
+public:
+    InputEndedError() : std::runtime_error("Ievades plūsma ir beigusies.") {}
+};
+
+/**
+ * Sagatavo konsoli latviešu burtu attēlošanai. Windows sistēmā ieslēdz UTF-8 kodējumu ievadei un izvadei,
+ * citās sistēmās neko nedara.
+ */
+void setupConsole();
+
 /** Noņem atstarpes teksta sākumā un beigās. */
 std::string trim(const std::string& text);
 
@@ -69,6 +81,18 @@ std::string addDays(const std::string& date, int days);
 
 /** Formatē summu ar diviem cipariem aiz komata un valūtu, piemēram, "29.90 EUR". */
 std::string formatMoney(double amount);
+
+/** Nolasa rindu no lietotāja. Rindā aizvieto '|' ar '/'. Met InputEndedError, ja ievade ir beigusies. */
+std::string readLine(const std::string& prompt);
+
+/** Atkārtoti jautā, kamēr lietotājs ievada netukšu tekstu. */
+std::string readNonEmpty(const std::string& prompt);
+
+/** Atkārtoti jautā, kamēr lietotājs ievada veselu skaitli norādītajās robežās. */
+int readInt(const std::string& prompt, int minValue, int maxValue);
+
+/** Atkārtoti jautā, kamēr lietotājs ievada decimālskaitli, kas nav mazāks par minValue. */
+double readDouble(const std::string& prompt, double minValue);
 
 }  // namespace Utils
 

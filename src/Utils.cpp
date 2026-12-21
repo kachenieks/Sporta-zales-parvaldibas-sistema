@@ -45,6 +45,13 @@ std::string formatCurrentTime(const char* format) {
 
 }  // namespace
 
+void setupConsole() {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
+}
+
 std::string trim(const std::string& text) {
     const char* spaces = " \t\r\n";
     std::size_t first = text.find_first_not_of(spaces);
@@ -250,6 +257,47 @@ std::string formatMoney(double amount) {
     std::ostringstream stream;
     stream << std::fixed << std::setprecision(2) << amount << " EUR";
     return stream.str();
+}
+
+std::string readLine(const std::string& prompt) {
+    std::cout << prompt;
+    std::string line;
+    if (!std::getline(std::cin, line)) {
+        throw InputEndedError();
+    }
+    // Simbols '|' tiek izmantots datu failos, tāpēc to nedrīkst saglabāt.
+    std::replace(line.begin(), line.end(), '|', '/');
+    return trim(line);
+}
+
+std::string readNonEmpty(const std::string& prompt) {
+    while (true) {
+        std::string line = readLine(prompt);
+        if (!line.empty()) {
+            return line;
+        }
+        std::cout << "Lauks nedrīkst būt tukšs.\n";
+    }
+}
+
+int readInt(const std::string& prompt, int minValue, int maxValue) {
+    while (true) {
+        int value = 0;
+        if (parseInt(readLine(prompt), value) && value >= minValue && value <= maxValue) {
+            return value;
+        }
+        std::cout << "Ievadiet veselu skaitli no " << minValue << " līdz " << maxValue << ".\n";
+    }
+}
+
+double readDouble(const std::string& prompt, double minValue) {
+    while (true) {
+        double value = 0.0;
+        if (parseDouble(readLine(prompt), value) && value >= minValue) {
+            return value;
+        }
+        std::cout << "Ievadiet skaitli, kas nav mazāks par " << minValue << ".\n";
+    }
 }
 
 }  // namespace Utils
