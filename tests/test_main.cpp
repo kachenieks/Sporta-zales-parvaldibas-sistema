@@ -11,6 +11,7 @@
 #include "Membership.h"
 #include "TrainingSession.h"
 #include "AttendanceRecord.h"
+#include "GymSystem.h"
 
 namespace {
 
@@ -190,6 +191,13 @@ void testAttendanceRecord() {
     assert(open.isInside());
 }
 
+void testClientsInSystem() {
+    GymSystem gym;
+    int first = gym.createClient("Anna", "Ozola", "20000001", "", "2026-01-01");
+    int second = gym.createClient("Jānis", "Bērziņš", "20000002", "janis@piemers.lv", "2026-01-02");
+    assert(first == 1 && second == 2);
+}
+
 }  // namespace
 
 int main() {
@@ -202,6 +210,7 @@ int main() {
     testMembershipPlanAndMembership();
     testTrainingSession();
     testAttendanceRecord();
+    testClientsInSystem();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }

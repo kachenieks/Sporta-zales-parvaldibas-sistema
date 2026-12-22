@@ -1,0 +1,53 @@
+#ifndef GYM_SYSTEM_H
+#define GYM_SYSTEM_H
+
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "AttendanceRecord.h"
+#include "Client.h"
+#include "Membership.h"
+#include "MembershipPlan.h"
+#include "Trainer.h"
+#include "TrainingSession.h"
+
+/**
+ * Sporta zāles datu un biznesa loģikas klase. Glabā visus ierakstus atmiņā un pārbauda noteikumus
+ * (derīgs abonements, nodarbības limits, saistītie ieraksti). Kļūdainas darbības met std::invalid_argument.
+ */
+class GymSystem {
+public:
+    /** Izveido jaunu klientu ar nākamo brīvo ID un atgriež tā ID. */
+    int createClient(const std::string& firstName, const std::string& lastName,
+                     const std::string& phone, const std::string& email,
+                     const std::string& registrationDate);
+
+    /** Pievieno jau izveidotu klientu (izmanto arī datu ielasīšanai no faila). */
+    void addClient(const Client& client);
+
+    /** Atrod klientu pēc ID. Atgriež nullptr, ja klients neeksistē. */
+    const Client* findClient(int id) const;
+
+    const std::vector<Client>& getClients() const;
+
+private:
+
+
+    std::vector<Client> clients_;
+    std::vector<Trainer> trainers_;
+    std::vector<MembershipPlan> plans_;
+    std::vector<Membership> memberships_;
+    std::vector<TrainingSession> sessions_;
+    std::vector<AttendanceRecord> attendance_;
+
+    int nextClientId_ = 1;
+    int nextTrainerId_ = 1;
+    int nextPlanId_ = 1;
+    int nextMembershipId_ = 1;
+    int nextSessionId_ = 1;
+    int nextAttendanceId_ = 1;
+};
+
+#endif
