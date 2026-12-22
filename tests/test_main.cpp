@@ -4,6 +4,8 @@
 #include <string>
 
 #include "Utils.h"
+#include "Client.h"
+#include "Person.h"
 
 namespace {
 
@@ -83,6 +85,35 @@ void testUtilsValidation() {
     assert(throwsInvalidArgument([] { Utils::cleanText("a|b", "Vārds"); }));
 }
 
+void testClient() {
+    Client client(1, " Jānis ", "Bērziņš", "20000000", "janis@piemers.lv", "2026-02-10");
+    assert(client.getId() == 1);
+    assert(client.getFirstName() == "Jānis");
+    assert(client.getFullName() == "Jānis Bērziņš");
+    assert(client.getRole() == "Klients");
+
+    // Pārbaude, ka darbojas polimorfisms caur bāzes klases atsauci.
+    const Person& person = client;
+    assert(person.getRole() == "Klients");
+    assert(person.toRecord() == "1|Jānis|Bērziņš|20000000|janis@piemers.lv|2026-02-10");
+
+    Client copy = Client::fromRecord(Utils::split(client.toRecord(), '|'));
+    assert(copy.getEmail() == client.getEmail());
+    assert(copy.getRegistrationDate() == "2026-02-10");
+
+    client.setPhone("+371 29999999");
+    assert(client.getPhone() == "+371 29999999");
+    assert(throwsInvalidArgument([&client] { client.setPhone("12"); }));
+    assert(client.getPhone() == "+371 29999999");
+    assert(throwsInvalidArgument([&client] { client.setFirstName(""); }));
+    assert(throwsInvalidArgument([&client] { client.setEmail("nav-epasts"); }));
+
+    assert(throwsInvalidArgument([] { Client(0, "A", "B", "20000000", "", "2026-01-01"); }));
+    assert(throwsInvalidArgument([] { Client(1, "A", "B", "20000000", "", "2026-02-30"); }));
+    assert(throwsInvalidArgument([] { Client::fromRecord({"1", "A", "B"}); }));
+    assert(throwsInvalidArgument([] { Client::fromRecord({"x", "A", "B", "20000000", "", "2026-01-01"}); }));
+}
+
 }  // namespace
 
 int main() {
@@ -90,6 +121,7 @@ int main() {
     testUtilsNumbers();
     testUtilsDates();
     testUtilsValidation();
+    testClient();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
