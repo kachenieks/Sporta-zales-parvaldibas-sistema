@@ -8,6 +8,7 @@
 #include "Person.h"
 #include "Trainer.h"
 #include "MembershipPlan.h"
+#include "Membership.h"
 
 namespace {
 
@@ -140,6 +141,15 @@ void testMembershipPlanAndMembership() {
     assert(throwsInvalidArgument([&plan] { plan.setPrice(-5.0); }));
     assert(plan.getPrice() == 29.9);
 
+    Membership membership(1, 1, 1, "2026-03-01", "2026-03-30", 29.9);
+    assert(membership.isActiveOn("2026-03-01"));
+    assert(membership.isActiveOn("2026-03-30"));
+    assert(!membership.isActiveOn("2026-02-28"));
+    assert(!membership.isActiveOn("2026-03-31"));
+    assert(throwsInvalidArgument([] { Membership(1, 1, 1, "2026-03-10", "2026-03-01", 5.0); }));
+    assert(throwsInvalidArgument([] { Membership(1, 1, 1, "2026-03-01", "slikts", 5.0); }));
+    Membership loaded = Membership::fromRecord(Utils::split(membership.toRecord(), '|'));
+    assert(loaded.getEndDate() == "2026-03-30");
 }
 
 }  // namespace
