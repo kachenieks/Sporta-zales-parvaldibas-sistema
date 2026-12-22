@@ -7,6 +7,7 @@
 #include "Client.h"
 #include "Person.h"
 #include "Trainer.h"
+#include "MembershipPlan.h"
 
 namespace {
 
@@ -129,6 +130,18 @@ void testTrainer() {
     assert(throwsInvalidArgument([] { Trainer::fromRecord({"1", "A"}); }));
 }
 
+void testMembershipPlanAndMembership() {
+    MembershipPlan plan(1, "Mēneša", 30, 29.9);
+    assert(plan.toRecord() == "1|Mēneša|30|29.90");
+    MembershipPlan copy = MembershipPlan::fromRecord(Utils::split(plan.toRecord(), '|'));
+    assert(copy.getDurationDays() == 30 && copy.getPrice() == 29.9);
+    assert(throwsInvalidArgument([] { MembershipPlan(1, "X", 0, 5.0); }));
+    assert(throwsInvalidArgument([] { MembershipPlan(1, "X", 30, -1.0); }));
+    assert(throwsInvalidArgument([&plan] { plan.setPrice(-5.0); }));
+    assert(plan.getPrice() == 29.9);
+
+}
+
 }  // namespace
 
 int main() {
@@ -138,6 +151,7 @@ int main() {
     testUtilsValidation();
     testClient();
     testTrainer();
+    testMembershipPlanAndMembership();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
