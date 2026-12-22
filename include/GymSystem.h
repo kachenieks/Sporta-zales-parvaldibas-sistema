@@ -41,6 +41,22 @@ public:
 
     const std::vector<Client>& getClients() const;
 
+    int createPlan(const std::string& name, int durationDays, double price);
+
+    void addPlan(const MembershipPlan& plan);
+
+    const MembershipPlan* findPlan(int id) const;
+
+    void updatePlan(const MembershipPlan& plan);
+
+    /** Dzēš abonementa veidu. Nedrīkst dzēst veidu, kas jau ir piešķirts kādam klientam. */
+    void removePlan(int id);
+
+    /** Pievieno standarta abonementa veidus (dienas, mēneša, 3 mēnešu un gada). */
+    void addDefaultPlans();
+
+    const std::vector<MembershipPlan>& getPlans() const;
+
 private:
 
 

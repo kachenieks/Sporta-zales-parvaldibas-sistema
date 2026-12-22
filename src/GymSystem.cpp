@@ -78,3 +78,56 @@ void GymSystem::removeClient(int id) {
 }
 
 const std::vector<Client>& GymSystem::getClients() const { return clients_; }
+
+int GymSystem::createPlan(const std::string& name, int durationDays, double price) {
+    MembershipPlan plan(nextPlanId_, name, durationDays, price);
+    addPlan(plan);
+    return plan.getId();
+}
+
+void GymSystem::addPlan(const MembershipPlan& plan) {
+    if (findPlan(plan.getId()) != nullptr) {
+        throw std::invalid_argument("Abonementa veids ar šādu ID jau eksistē.");
+    }
+    plans_.push_back(plan);
+    nextPlanId_ = std::max(nextPlanId_, plan.getId() + 1);
+}
+
+const MembershipPlan* GymSystem::findPlan(int id) const {
+    auto found = std::find_if(plans_.begin(), plans_.end(),
+                              [id](const MembershipPlan& plan) { return plan.getId() == id; });
+    return found == plans_.end() ? nullptr : &*found;
+}
+
+void GymSystem::updatePlan(const MembershipPlan& plan) {
+    auto found = std::find_if(plans_.begin(), plans_.end(), [&plan](const MembershipPlan& item) {
+        return item.getId() == plan.getId();
+    });
+    if (found == plans_.end()) {
+        throw std::invalid_argument("Abonementa veids nav atrasts.");
+    }
+    *found = plan;
+}
+
+void GymSystem::removePlan(int id) {
+    auto found = std::find_if(plans_.begin(), plans_.end(),
+                              [id](const MembershipPlan& plan) { return plan.getId() == id; });
+    if (found == plans_.end()) {
+        throw std::invalid_argument("Abonementa veids nav atrasts.");
+    }
+    for (const Membership& membership : memberships_) {
+        if (membership.getPlanId() == id) {
+            throw std::invalid_argument("Šis abonementa veids jau ir piešķirts klientiem, tāpēc to nevar dzēst.");
+        }
+    }
+    plans_.erase(found);
+}
+
+void GymSystem::addDefaultPlans() {
+    createPlan("Dienas abonements", 1, 5.00);
+    createPlan("Mēneša abonements", 30, 29.90);
+    createPlan("3 mēnešu abonements", 90, 79.90);
+    createPlan("Gada abonements", 365, 249.00);
+}
+
+const std::vector<MembershipPlan>& GymSystem::getPlans() const { return plans_; }
