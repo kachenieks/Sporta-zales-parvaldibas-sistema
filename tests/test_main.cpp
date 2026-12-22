@@ -6,6 +6,7 @@
 #include "Utils.h"
 #include "Client.h"
 #include "Person.h"
+#include "Trainer.h"
 
 namespace {
 
@@ -114,6 +115,20 @@ void testClient() {
     assert(throwsInvalidArgument([] { Client::fromRecord({"x", "A", "B", "20000000", "", "2026-01-01"}); }));
 }
 
+void testTrainer() {
+    Trainer trainer(2, "Līga", "Ozola", "29000000", "Spēka treniņi");
+    assert(trainer.getRole() == "Treneris");
+    assert(trainer.getSpecialization() == "Spēka treniņi");
+    const Person& person = trainer;
+    assert(person.describe().find("Spēka treniņi") != std::string::npos);
+
+    Trainer copy = Trainer::fromRecord(Utils::split(trainer.toRecord(), '|'));
+    assert(copy.getId() == 2 && copy.getSpecialization() == "Spēka treniņi");
+    assert(throwsInvalidArgument([] { Trainer(1, "A", "B", "29000000", " "); }));
+    assert(throwsInvalidArgument([&trainer] { trainer.setSpecialization(""); }));
+    assert(throwsInvalidArgument([] { Trainer::fromRecord({"1", "A"}); }));
+}
+
 }  // namespace
 
 int main() {
@@ -122,6 +137,7 @@ int main() {
     testUtilsDates();
     testUtilsValidation();
     testClient();
+    testTrainer();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
