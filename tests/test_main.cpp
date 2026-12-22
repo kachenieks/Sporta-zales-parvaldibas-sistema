@@ -9,6 +9,7 @@
 #include "Trainer.h"
 #include "MembershipPlan.h"
 #include "Membership.h"
+#include "TrainingSession.h"
 
 namespace {
 
@@ -152,6 +153,27 @@ void testMembershipPlanAndMembership() {
     assert(loaded.getEndDate() == "2026-03-30");
 }
 
+void testTrainingSession() {
+    TrainingSession session(1, "Joga", "2026-03-10", "18:00", 1, 2);
+    assert(!session.isFull());
+    session.addParticipant(10);
+    session.addParticipant(11);
+    assert(session.isFull() && session.getParticipantCount() == 2);
+    assert(throwsInvalidArgument([&session] { session.addParticipant(12); }));
+    assert(throwsInvalidArgument([&session] { session.addParticipant(10); }));
+    assert(throwsInvalidArgument([&session] { session.setCapacity(1); }));
+
+    session.removeParticipant(10);
+    assert(!session.hasParticipant(10) && !session.isFull());
+    assert(throwsInvalidArgument([&session] { session.removeParticipant(10); }));
+
+    TrainingSession loaded = TrainingSession::fromRecord(Utils::split(session.toRecord(), '|'));
+    assert(loaded.getParticipantCount() == 1 && loaded.hasParticipant(11));
+    assert(throwsInvalidArgument([] { TrainingSession(1, "Joga", "2026-03-10", "25:00", 1, 5); }));
+    assert(throwsInvalidArgument([] { TrainingSession(1, "Joga", "2026-03-10", "18:00", 1, 0); }));
+    assert(throwsInvalidArgument([] { TrainingSession::fromRecord({"1", "Joga", "2026-03-10", "18:00", "1", "1", "a"}); }));
+}
+
 }  // namespace
 
 int main() {
@@ -162,6 +184,7 @@ int main() {
     testClient();
     testTrainer();
     testMembershipPlanAndMembership();
+    testTrainingSession();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
