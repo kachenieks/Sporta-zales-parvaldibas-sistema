@@ -300,4 +300,57 @@ double readDouble(const std::string& prompt, double minValue) {
     }
 }
 
+std::string readDate(const std::string& prompt) {
+    while (true) {
+        std::string line = readLine(prompt);
+        if (isValidDate(line)) {
+            return line;
+        }
+        std::cout << "Datums jāievada formātā GGGG-MM-DD, piemēram, 2026-03-15.\n";
+    }
+}
+
+std::string readTime(const std::string& prompt) {
+    while (true) {
+        std::string line = readLine(prompt);
+        if (isValidTime(line)) {
+            return line;
+        }
+        std::cout << "Laiks jāievada formātā HH:MM, piemēram, 18:30.\n";
+    }
+}
+
+std::string readPhone(const std::string& prompt) {
+    while (true) {
+        std::string line = readNonEmpty(prompt);
+        if (isValidPhone(line)) {
+            return line;
+        }
+        std::cout << "Tālrunim jāsatur vismaz 6 cipari (drīkst izmantot +, atstarpes un domuzīmes).\n";
+    }
+}
+
+std::string readEmail(const std::string& prompt) {
+    while (true) {
+        std::string line = readLine(prompt);
+        if (line.empty() || isValidEmail(line)) {
+            return line;
+        }
+        std::cout << "E-pasta adrese nav korekta, piemēram, janis@piemers.lv.\n";
+    }
+}
+
+bool readYesNo(const std::string& prompt) {
+    while (true) {
+        std::string answer = toLower(readLine(prompt + " (j/n): "));
+        if (answer == "j" || answer == "jā" || answer == "ja") {
+            return true;
+        }
+        if (answer == "n" || answer == "nē" || answer == "ne") {
+            return false;
+        }
+        std::cout << "Atbildiet ar \"j\" vai \"n\".\n";
+    }
+}
+
 }  // namespace Utils

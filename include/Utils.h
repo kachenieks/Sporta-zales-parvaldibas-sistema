@@ -94,6 +94,21 @@ int readInt(const std::string& prompt, int minValue, int maxValue);
 /** Atkārtoti jautā, kamēr lietotājs ievada decimālskaitli, kas nav mazāks par minValue. */
 double readDouble(const std::string& prompt, double minValue);
 
+/** Atkārtoti jautā, kamēr lietotājs ievada korektu datumu. */
+std::string readDate(const std::string& prompt);
+
+/** Atkārtoti jautā, kamēr lietotājs ievada korektu laiku. */
+std::string readTime(const std::string& prompt);
+
+/** Atkārtoti jautā, kamēr lietotājs ievada korektu tālruņa numuru. */
+std::string readPhone(const std::string& prompt);
+
+/** Atkārtoti jautā, kamēr lietotājs ievada korektu e-pastu vai atstāj lauku tukšu. */
+std::string readEmail(const std::string& prompt);
+
+/** Jautā jā/nē jautājumu. Atgriež true, ja atbilde ir "j" vai "jā". */
+bool readYesNo(const std::string& prompt);
+
 }  // namespace Utils
 
 #endif
