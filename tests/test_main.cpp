@@ -10,6 +10,7 @@
 #include "MembershipPlan.h"
 #include "Membership.h"
 #include "TrainingSession.h"
+#include "AttendanceRecord.h"
 
 namespace {
 
@@ -174,6 +175,21 @@ void testTrainingSession() {
     assert(throwsInvalidArgument([] { TrainingSession::fromRecord({"1", "Joga", "2026-03-10", "18:00", "1", "1", "a"}); }));
 }
 
+void testAttendanceRecord() {
+    AttendanceRecord record(1, 1, "2026-03-10 10:00");
+    assert(record.isInside());
+    assert(record.getDate() == "2026-03-10");
+    record.setCheckOut("2026-03-10 11:15");
+    assert(!record.isInside());
+    assert(throwsInvalidArgument([&record] { record.setCheckOut("2026-03-10 09:00"); }));
+    assert(throwsInvalidArgument([] { AttendanceRecord(1, 1, "nekorekts"); }));
+
+    AttendanceRecord loaded = AttendanceRecord::fromRecord(Utils::split(record.toRecord(), '|'));
+    assert(loaded.getCheckOut() == "2026-03-10 11:15");
+    AttendanceRecord open = AttendanceRecord::fromRecord(Utils::split("2|1|2026-03-11 10:00|", '|'));
+    assert(open.isInside());
+}
+
 }  // namespace
 
 int main() {
@@ -185,6 +201,7 @@ int main() {
     testTrainer();
     testMembershipPlanAndMembership();
     testTrainingSession();
+    testAttendanceRecord();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
