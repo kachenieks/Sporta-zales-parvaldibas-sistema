@@ -196,6 +196,23 @@ void testClientsInSystem() {
     int first = gym.createClient("Anna", "Ozola", "20000001", "", "2026-01-01");
     int second = gym.createClient("Jānis", "Bērziņš", "20000002", "janis@piemers.lv", "2026-01-02");
     assert(first == 1 && second == 2);
+    assert(gym.searchClients("ozola").size() == 1);
+    assert(!gym.searchClients("2").empty());
+    assert(gym.searchClients("piemers.lv").size() == 1);
+    assert(gym.searchClients("nekas").empty());
+    assert(gym.searchClients("   ").empty());
+
+    Client changed = *gym.findClient(first);
+    changed.setPhone("20009999");
+    gym.updateClient(changed);
+    assert(gym.findClient(first)->getPhone() == "20009999");
+
+    gym.removeClient(first);
+    assert(gym.findClient(first) == nullptr);
+    assert(throwsInvalidArgument([&gym, first] { gym.removeClient(first); }));
+    // Jaunais ID nedrīkst atkārtot izdzēstā klienta ID.
+    assert(gym.createClient("Eva", "Liepa", "20000003", "", "2026-01-03") == 3);
+    assert(throwsInvalidArgument([&gym, &changed] { gym.addClient(changed); gym.addClient(changed); }));
 }
 
 }  // namespace

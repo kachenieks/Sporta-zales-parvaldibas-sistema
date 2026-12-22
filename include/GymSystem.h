@@ -30,6 +30,15 @@ public:
     /** Atrod klientu pēc ID. Atgriež nullptr, ja klients neeksistē. */
     const Client* findClient(int id) const;
 
+    /** Meklē klientus pēc ID, vārda, uzvārda, tālruņa vai e-pasta daļas. */
+    std::vector<const Client*> searchClients(const std::string& query) const;
+
+    /** Aizvieto esošā klienta datus ar jaunajiem (pēc ID). */
+    void updateClient(const Client& client);
+
+    /** Dzēš klientu kopā ar viņa abonementiem, apmeklējumiem un nodarbību reģistrācijām. */
+    void removeClient(int id);
+
     const std::vector<Client>& getClients() const;
 
 private:
