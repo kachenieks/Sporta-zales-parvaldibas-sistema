@@ -42,11 +42,8 @@ public:
     const std::vector<Client>& getClients() const;
 
     int createPlan(const std::string& name, int durationDays, double price);
-
     void addPlan(const MembershipPlan& plan);
-
     const MembershipPlan* findPlan(int id) const;
-
     void updatePlan(const MembershipPlan& plan);
 
     /** Dzēš abonementa veidu. Nedrīkst dzēst veidu, kas jau ir piešķirts kādam klientam. */
@@ -76,16 +73,12 @@ public:
     std::string getMembershipEnd(int clientId) const;
 
     std::vector<const Membership*> getClientMemberships(int clientId) const;
-
     const std::vector<Membership>& getMemberships() const;
 
     int createTrainer(const std::string& firstName, const std::string& lastName,
                       const std::string& phone, const std::string& specialization);
-
     void addTrainer(const Trainer& trainer);
-
     const Trainer* findTrainer(int id) const;
-
     void updateTrainer(const Trainer& trainer);
 
     /** Dzēš treneri. Nedrīkst dzēst treneri, kuram ir piesaistītas nodarbības. */
@@ -116,7 +109,6 @@ public:
     void cancelRegistration(int sessionId, int clientId);
 
     const std::vector<TrainingSession>& getSessions() const;
-
     std::vector<const TrainingSession*> getTrainerSessions(int trainerId) const;
 
     /** Reģistrē klienta ierašanos. dateTime formāts: GGGG-MM-DD HH:MM. Atgriež apmeklējuma ID. */
@@ -129,13 +121,20 @@ public:
     void addAttendance(const AttendanceRecord& record);
 
     std::vector<const AttendanceRecord*> getClientAttendance(int clientId) const;
-
     std::vector<const AttendanceRecord*> getClientsInside() const;
-
     const std::vector<AttendanceRecord>& getAttendance() const;
 
     /** Saskaita klientus, kuriem norādītajā datumā ir derīgs abonements. */
     int countActiveMemberships(const std::string& date) const;
+
+    /** Kopējie ieņēmumi no visiem piešķirtajiem abonementiem. */
+    double getTotalRevenue() const;
+
+    /** Ieņēmumi no konkrēta abonementa veida. */
+    double getPlanRevenue(int planId) const;
+
+    /** Atgriež nodarbību nosaukumus ar kopējo reģistrāciju skaitu, sakārtotus dilstoši. */
+    std::vector<std::pair<std::string, int>> getPopularSessions(std::size_t limit) const;
 
 private:
     TrainingSession* findSessionPtr(int id);

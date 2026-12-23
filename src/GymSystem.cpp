@@ -421,6 +421,41 @@ int GymSystem::countActiveMemberships(const std::string& date) const {
     return count;
 }
 
+double GymSystem::getTotalRevenue() const {
+    double total = 0.0;
+    for (const Membership& membership : memberships_) {
+        total += membership.getPricePaid();
+    }
+    return total;
+}
+
+double GymSystem::getPlanRevenue(int planId) const {
+    double total = 0.0;
+    for (const Membership& membership : memberships_) {
+        if (membership.getPlanId() == planId) {
+            total += membership.getPricePaid();
+        }
+    }
+    return total;
+}
+
+std::vector<std::pair<std::string, int>> GymSystem::getPopularSessions(std::size_t limit) const {
+    std::map<std::string, int> registrations;
+    for (const TrainingSession& session : sessions_) {
+        registrations[session.getTitle()] += session.getParticipantCount();
+    }
+    std::vector<std::pair<std::string, int>> result(registrations.begin(), registrations.end());
+    // stable_sort saglabā alfabētisko secību nodarbībām ar vienādu dalībnieku skaitu.
+    std::stable_sort(result.begin(), result.end(),
+                     [](const std::pair<std::string, int>& a, const std::pair<std::string, int>& b) {
+                         return a.second > b.second;
+                     });
+    if (result.size() > limit) {
+        result.resize(limit);
+    }
+    return result;
+}
+
 TrainingSession* GymSystem::findSessionPtr(int id) {
     auto found = std::find_if(sessions_.begin(), sessions_.end(),
                               [id](const TrainingSession& s) { return s.getId() == id; });

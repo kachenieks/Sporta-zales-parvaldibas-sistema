@@ -310,6 +310,48 @@ void testAttendanceInSystem() {
     assert(throwsInvalidArgument([&gym] { gym.checkIn(1, "2026-04-15 10:00"); }));
 }
 
+void testRevenueAndPopularSessions() {
+    GymSystem gym;
+    fillBasicData(gym);
+    gym.createPlan("Gada", 365, 249.0);
+    gym.assignMembership(1, 1, "2026-03-01");
+    gym.assignMembership(1, 2, "2026-03-01");
+    assert(gym.getTotalRevenue() > 278.89 && gym.getTotalRevenue() < 278.91);
+    assert(gym.getPlanRevenue(2) == 249.0);
+
+    // Cenas maiņa nedrīkst mainīt jau saņemtos ieņēmumus.
+    MembershipPlan plan = *gym.findPlan(1);
+    plan.setPrice(100.0);
+    gym.updatePlan(plan);
+    assert(gym.getPlanRevenue(1) == 29.9);
+
+    gym.createSession("Joga", "2026-03-10", "18:00", 1, 10);
+    gym.createSession("Spēks", "2026-03-11", "18:00", 1, 10);
+    gym.createSession("Joga", "2026-03-12", "18:00", 1, 10);
+    gym.registerClient(1, 1);
+    gym.registerClient(3, 1);
+    gym.registerClient(2, 1);
+    auto popular = gym.getPopularSessions(5);
+    assert(popular.size() == 2);
+    assert(popular[0].first == "Joga" && popular[0].second == 2);
+    assert(gym.getPopularSessions(1).size() == 1);
+}
+
+void testRemoveClientCascade() {
+    GymSystem gym;
+    fillBasicData(gym);
+    gym.assignMembership(1, 1, "2026-03-01");
+    int sessionId = gym.createSession("Joga", "2026-03-10", "18:00", 1, 5);
+    gym.registerClient(sessionId, 1);
+    gym.checkIn(1, "2026-03-10 17:30");
+
+    gym.removeClient(1);
+    assert(gym.getMemberships().empty());
+    assert(gym.getAttendance().empty());
+    assert(gym.findSession(sessionId)->getParticipantCount() == 0);
+    assert(gym.getTotalRevenue() == 0.0);
+}
+
 }  // namespace
 
 int main() {
@@ -326,6 +368,8 @@ int main() {
     testMembershipsInSystem();
     testSessionsInSystem();
     testAttendanceInSystem();
+    testRevenueAndPopularSessions();
+    testRemoveClientCascade();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
