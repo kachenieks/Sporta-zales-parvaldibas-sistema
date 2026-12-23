@@ -319,6 +319,28 @@ void GymSystem::assignTrainer(int sessionId, int trainerId) {
     updateSession(changed);
 }
 
+void GymSystem::registerClient(int sessionId, int clientId) {
+    TrainingSession* session = findSessionPtr(sessionId);
+    if (session == nullptr) {
+        throw std::invalid_argument("Nodarbība nav atrasta.");
+    }
+    if (findClient(clientId) == nullptr) {
+        throw std::invalid_argument("Klients nav atrasts.");
+    }
+    if (!hasActiveMembership(clientId, session->getDate())) {
+        throw std::invalid_argument("Klientam nav derīga abonementa nodarbības datumā.");
+    }
+    session->addParticipant(clientId);
+}
+
+void GymSystem::cancelRegistration(int sessionId, int clientId) {
+    TrainingSession* session = findSessionPtr(sessionId);
+    if (session == nullptr) {
+        throw std::invalid_argument("Nodarbība nav atrasta.");
+    }
+    session->removeParticipant(clientId);
+}
+
 const std::vector<TrainingSession>& GymSystem::getSessions() const { return sessions_; }
 
 std::vector<const TrainingSession*> GymSystem::getTrainerSessions(int trainerId) const {

@@ -264,6 +264,27 @@ void testSessionsInSystem() {
     assert(throwsInvalidArgument([&gym] { gym.createSession("Cita", "2026-03-10", "19:00", 99, 5); }));
     gym.createSession("Cita", "2026-03-10", "18:00", 2, 5);
 
+    assert(throwsInvalidArgument([&gym, sessionId] { gym.registerClient(sessionId, 2); }));
+    gym.registerClient(sessionId, 1);
+    assert(throwsInvalidArgument([&gym, sessionId] { gym.registerClient(sessionId, 1); }));
+    assert(gym.findSession(sessionId)->isFull());
+    gym.cancelRegistration(sessionId, 1);
+    assert(gym.findSession(sessionId)->getParticipantCount() == 0);
+    assert(throwsInvalidArgument([&gym, sessionId] { gym.cancelRegistration(sessionId, 1); }));
+
+    // Klientam jābūt derīgam abonementam tieši nodarbības datumā.
+    int lateSession = gym.createSession("Vēlāk", "2026-05-01", "10:00", 1, 5);
+    assert(throwsInvalidArgument([&gym, lateSession] { gym.registerClient(lateSession, 1); }));
+
+    assert(throwsInvalidArgument([&gym, sessionId] { gym.assignTrainer(sessionId, 2); }));
+    gym.assignTrainer(lateSession, 2);
+    assert(gym.findSession(lateSession)->getTrainerId() == 2);
+
+    assert(throwsInvalidArgument([&gym] { gym.removeTrainer(1); }));
+    gym.removeSession(sessionId);
+    gym.removeSession(lateSession);
+    gym.removeTrainer(1);
+    assert(gym.findTrainer(1) == nullptr);
 }
 
 }  // namespace

@@ -110,6 +110,11 @@ public:
     /** Piesaista nodarbībai citu treneri. */
     void assignTrainer(int sessionId, int trainerId);
 
+    /** Reģistrē klientu nodarbībai. Klientam jābūt derīgam abonementam nodarbības datumā. */
+    void registerClient(int sessionId, int clientId);
+
+    void cancelRegistration(int sessionId, int clientId);
+
     const std::vector<TrainingSession>& getSessions() const;
 
     std::vector<const TrainingSession*> getTrainerSessions(int trainerId) const;
