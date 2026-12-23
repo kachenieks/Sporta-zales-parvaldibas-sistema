@@ -257,6 +257,70 @@ void GymSystem::removeTrainer(int id) {
 
 const std::vector<Trainer>& GymSystem::getTrainers() const { return trainers_; }
 
+int GymSystem::createSession(const std::string& title, const std::string& date,
+                             const std::string& time, int trainerId, int capacity) {
+    TrainingSession session(nextSessionId_, title, date, time, trainerId, capacity);
+    addSession(session);
+    return session.getId();
+}
+
+void GymSystem::addSession(const TrainingSession& session) {
+    if (findSession(session.getId()) != nullptr) {
+        throw std::invalid_argument("Nodarbība ar šādu ID jau eksistē.");
+    }
+    if (findTrainer(session.getTrainerId()) == nullptr) {
+        throw std::invalid_argument("Nodarbībai norādītais treneris neeksistē.");
+    }
+    for (int clientId : session.getParticipants()) {
+        if (findClient(clientId) == nullptr) {
+            throw std::invalid_argument("Nodarbības dalībnieks neeksistē.");
+        }
+    }
+    checkTrainerAvailable(session.getTrainerId(), session.getDate(), session.getTime(), 0);
+    sessions_.push_back(session);
+    nextSessionId_ = std::max(nextSessionId_, session.getId() + 1);
+}
+
+const TrainingSession* GymSystem::findSession(int id) const {
+    auto found = std::find_if(sessions_.begin(), sessions_.end(),
+                              [id](const TrainingSession& s) { return s.getId() == id; });
+    return found == sessions_.end() ? nullptr : &*found;
+}
+
+void GymSystem::updateSession(const TrainingSession& session) {
+    TrainingSession* existing = findSessionPtr(session.getId());
+    if (existing == nullptr) {
+        throw std::invalid_argument("Nodarbība nav atrasta.");
+    }
+    if (findTrainer(session.getTrainerId()) == nullptr) {
+        throw std::invalid_argument("Norādītais treneris neeksistē.");
+    }
+    checkTrainerAvailable(session.getTrainerId(), session.getDate(), session.getTime(),
+                          session.getId());
+    *existing = session;
+}
+
+void GymSystem::removeSession(int id) {
+    auto found = std::find_if(sessions_.begin(), sessions_.end(),
+                              [id](const TrainingSession& s) { return s.getId() == id; });
+    if (found == sessions_.end()) {
+        throw std::invalid_argument("Nodarbība nav atrasta.");
+    }
+    sessions_.erase(found);
+}
+
+void GymSystem::assignTrainer(int sessionId, int trainerId) {
+    const TrainingSession* existing = findSession(sessionId);
+    if (existing == nullptr) {
+        throw std::invalid_argument("Nodarbība nav atrasta.");
+    }
+    TrainingSession changed = *existing;
+    changed.setTrainerId(trainerId);
+    updateSession(changed);
+}
+
+const std::vector<TrainingSession>& GymSystem::getSessions() const { return sessions_; }
+
 std::vector<const TrainingSession*> GymSystem::getTrainerSessions(int trainerId) const {
     std::vector<const TrainingSession*> result;
     for (const TrainingSession& session : sessions_) {
@@ -275,4 +339,20 @@ int GymSystem::countActiveMemberships(const std::string& date) const {
         }
     }
     return count;
+}
+
+TrainingSession* GymSystem::findSessionPtr(int id) {
+    auto found = std::find_if(sessions_.begin(), sessions_.end(),
+                              [id](const TrainingSession& s) { return s.getId() == id; });
+    return found == sessions_.end() ? nullptr : &*found;
+}
+
+void GymSystem::checkTrainerAvailable(int trainerId, const std::string& date,
+                                      const std::string& time, int ignoredSessionId) const {
+    for (const TrainingSession& session : sessions_) {
+        if (session.getId() != ignoredSessionId && session.getTrainerId() == trainerId &&
+            session.getDate() == date && session.getTime() == time) {
+            throw std::invalid_argument("Treneris šajā laikā jau vada citu nodarbību.");
+        }
+    }
 }

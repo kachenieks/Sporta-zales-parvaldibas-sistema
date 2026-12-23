@@ -252,6 +252,20 @@ void testMembershipsInSystem() {
     assert(gym.findPlan(2) == nullptr);
 }
 
+void testSessionsInSystem() {
+    GymSystem gym;
+    fillBasicData(gym);
+    gym.createClient("Jānis", "Bērziņš", "20000002", "", "2026-01-02");
+    gym.createTrainer("Laura", "Eglīte", "29000003", "Spēks");
+    gym.assignMembership(1, 1, "2026-03-01");
+
+    int sessionId = gym.createSession("Joga", "2026-03-10", "18:00", 1, 1);
+    assert(throwsInvalidArgument([&gym] { gym.createSession("Cita", "2026-03-10", "18:00", 1, 5); }));
+    assert(throwsInvalidArgument([&gym] { gym.createSession("Cita", "2026-03-10", "19:00", 99, 5); }));
+    gym.createSession("Cita", "2026-03-10", "18:00", 2, 5);
+
+}
+
 }  // namespace
 
 int main() {
@@ -266,6 +280,7 @@ int main() {
     testAttendanceRecord();
     testClientsInSystem();
     testMembershipsInSystem();
+    testSessionsInSystem();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }

@@ -93,13 +93,34 @@ public:
 
     const std::vector<Trainer>& getTrainers() const;
 
+    /** Izveido nodarbību un atgriež tās ID. Pārbauda, vai treneris eksistē un nav aizņemts tajā laikā. */
+    int createSession(const std::string& title, const std::string& date, const std::string& time,
+                      int trainerId, int capacity);
+
+    /** Pievieno jau izveidotu nodarbību (izmanto arī datu ielasīšanai no faila). */
+    void addSession(const TrainingSession& session);
+
+    const TrainingSession* findSession(int id) const;
+
+    /** Aizvieto esošo nodarbību ar jauno (pēc ID), pārbaudot trenera pieejamību. */
+    void updateSession(const TrainingSession& session);
+
+    void removeSession(int id);
+
+    /** Piesaista nodarbībai citu treneri. */
+    void assignTrainer(int sessionId, int trainerId);
+
+    const std::vector<TrainingSession>& getSessions() const;
+
     std::vector<const TrainingSession*> getTrainerSessions(int trainerId) const;
 
     /** Saskaita klientus, kuriem norādītajā datumā ir derīgs abonements. */
     int countActiveMemberships(const std::string& date) const;
 
 private:
-
+    TrainingSession* findSessionPtr(int id);
+    void checkTrainerAvailable(int trainerId, const std::string& date, const std::string& time,
+                               int ignoredSessionId) const;
 
     std::vector<Client> clients_;
     std::vector<Trainer> trainers_;
