@@ -26,6 +26,13 @@ bool throwsInvalidArgument(Action action) {
     return false;
 }
 
+/** Sagatavo sistēmu ar vienu abonementa veidu, klientu un treneri. */
+void fillBasicData(GymSystem& gym) {
+    gym.createPlan("Mēneša", 30, 29.90);
+    gym.createClient("Anna", "Ozola", "20000001", "anna@piemers.lv", "2026-01-01");
+    gym.createTrainer("Pēteris", "Kalniņš", "29000002", "Joga");
+}
+
 void testUtilsText() {
     assert(Utils::trim("  teksts \t\n") == "teksts");
     assert(Utils::trim("   ").empty());
@@ -215,6 +222,36 @@ void testClientsInSystem() {
     assert(throwsInvalidArgument([&gym, &changed] { gym.addClient(changed); gym.addClient(changed); }));
 }
 
+void testMembershipsInSystem() {
+    GymSystem gym;
+    fillBasicData(gym);
+    assert(!gym.hasActiveMembership(1, "2026-03-01"));
+    assert(gym.getMembershipEnd(1).empty());
+
+    gym.assignMembership(1, 1, "2026-03-01");
+    assert(gym.getMembershipEnd(1) == "2026-03-30");
+    assert(gym.hasActiveMembership(1, "2026-03-30"));
+    assert(!gym.hasActiveMembership(1, "2026-03-31"));
+
+    // Pagarināšana, kamēr abonements vēl ir derīgs, sākas nākamajā dienā pēc beigām.
+    gym.extendMembership(1, 1, "2026-03-15");
+    assert(gym.getMembershipEnd(1) == "2026-04-29");
+    // Pagarināšana pēc beigām sākas no šodienas.
+    gym.extendMembership(1, 1, "2026-06-01");
+    assert(gym.getMembershipEnd(1) == "2026-06-30");
+    assert(gym.getClientMemberships(1).size() == 3);
+    assert(gym.countActiveMemberships("2026-03-10") == 1);
+    assert(gym.countActiveMemberships("2026-05-20") == 0);
+
+    assert(throwsInvalidArgument([&gym] { gym.assignMembership(99, 1, "2026-03-01"); }));
+    assert(throwsInvalidArgument([&gym] { gym.assignMembership(1, 99, "2026-03-01"); }));
+    assert(throwsInvalidArgument([&gym] { gym.assignMembership(1, 1, "2026-02-30"); }));
+    assert(throwsInvalidArgument([&gym] { gym.removePlan(1); }));
+    gym.createPlan("Dienas", 1, 5.0);
+    gym.removePlan(2);
+    assert(gym.findPlan(2) == nullptr);
+}
+
 }  // namespace
 
 int main() {
@@ -228,6 +265,7 @@ int main() {
     testTrainingSession();
     testAttendanceRecord();
     testClientsInSystem();
+    testMembershipsInSystem();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }

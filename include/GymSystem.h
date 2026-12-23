@@ -57,6 +57,28 @@ public:
 
     const std::vector<MembershipPlan>& getPlans() const;
 
+    /** Piešķir klientam abonementu no norādītā sākuma datuma. Atgriež abonementa ID. */
+    int assignMembership(int clientId, int planId, const std::string& startDate);
+
+    /**
+     * Pagarina klienta abonementu: jaunais periods sākas dienu pēc pašreizējā abonementa beigām
+     * vai šodien, ja abonements ir beidzies. Atgriež jaunā abonementa ID.
+     */
+    int extendMembership(int clientId, int planId, const std::string& today);
+
+    /** Pievieno jau izveidotu abonementu (izmanto arī datu ielasīšanai no faila). */
+    void addMembership(const Membership& membership);
+
+    /** Pārbauda, vai klientam norādītajā datumā ir derīgs abonements. */
+    bool hasActiveMembership(int clientId, const std::string& date) const;
+
+    /** Atgriež klienta vēlākā abonementa beigu datumu vai tukšu tekstu, ja abonementu nav. */
+    std::string getMembershipEnd(int clientId) const;
+
+    std::vector<const Membership*> getClientMemberships(int clientId) const;
+
+    const std::vector<Membership>& getMemberships() const;
+
     int createTrainer(const std::string& firstName, const std::string& lastName,
                       const std::string& phone, const std::string& specialization);
 
@@ -72,6 +94,9 @@ public:
     const std::vector<Trainer>& getTrainers() const;
 
     std::vector<const TrainingSession*> getTrainerSessions(int trainerId) const;
+
+    /** Saskaita klientus, kuriem norādītajā datumā ir derīgs abonements. */
+    int countActiveMemberships(const std::string& date) const;
 
 private:
 

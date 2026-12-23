@@ -132,6 +132,86 @@ void GymSystem::addDefaultPlans() {
 
 const std::vector<MembershipPlan>& GymSystem::getPlans() const { return plans_; }
 
+int GymSystem::assignMembership(int clientId, int planId, const std::string& startDate) {
+    if (findClient(clientId) == nullptr) {
+        throw std::invalid_argument("Klients nav atrasts.");
+    }
+    const MembershipPlan* plan = findPlan(planId);
+    if (plan == nullptr) {
+        throw std::invalid_argument("Abonementa veids nav atrasts.");
+    }
+    if (!Utils::isValidDate(startDate)) {
+        throw std::invalid_argument("Sākuma datums nav korekts.");
+    }
+    // Abonements, kas sākas šodien un ilgst 1 dienu, beidzas tajā pašā dienā.
+    std::string endDate = Utils::addDays(startDate, plan->getDurationDays() - 1);
+    Membership membership(nextMembershipId_, clientId, planId, startDate, endDate,
+                          plan->getPrice());
+    addMembership(membership);
+    return membership.getId();
+}
+
+int GymSystem::extendMembership(int clientId, int planId, const std::string& today) {
+    if (findClient(clientId) == nullptr) {
+        throw std::invalid_argument("Klients nav atrasts.");
+    }
+    if (!Utils::isValidDate(today)) {
+        throw std::invalid_argument("Datums nav korekts.");
+    }
+    std::string currentEnd = getMembershipEnd(clientId);
+    std::string startDate = today;
+    if (!currentEnd.empty() && currentEnd >= today) {
+        startDate = Utils::addDays(currentEnd, 1);
+    }
+    return assignMembership(clientId, planId, startDate);
+}
+
+void GymSystem::addMembership(const Membership& membership) {
+    for (const Membership& existing : memberships_) {
+        if (existing.getId() == membership.getId()) {
+            throw std::invalid_argument("Abonements ar šādu ID jau eksistē.");
+        }
+    }
+    if (findClient(membership.getClientId()) == nullptr) {
+        throw std::invalid_argument("Abonementam norādītais klients neeksistē.");
+    }
+    if (findPlan(membership.getPlanId()) == nullptr) {
+        throw std::invalid_argument("Abonementam norādītais veids neeksistē.");
+    }
+    memberships_.push_back(membership);
+    nextMembershipId_ = std::max(nextMembershipId_, membership.getId() + 1);
+}
+
+bool GymSystem::hasActiveMembership(int clientId, const std::string& date) const {
+    return std::any_of(memberships_.begin(), memberships_.end(),
+                       [clientId, &date](const Membership& membership) {
+                           return membership.getClientId() == clientId &&
+                                  membership.isActiveOn(date);
+                       });
+}
+
+std::string GymSystem::getMembershipEnd(int clientId) const {
+    std::string latest;
+    for (const Membership& membership : memberships_) {
+        if (membership.getClientId() == clientId && membership.getEndDate() > latest) {
+            latest = membership.getEndDate();
+        }
+    }
+    return latest;
+}
+
+std::vector<const Membership*> GymSystem::getClientMemberships(int clientId) const {
+    std::vector<const Membership*> result;
+    for (const Membership& membership : memberships_) {
+        if (membership.getClientId() == clientId) {
+            result.push_back(&membership);
+        }
+    }
+    return result;
+}
+
+const std::vector<Membership>& GymSystem::getMemberships() const { return memberships_; }
+
 int GymSystem::createTrainer(const std::string& firstName, const std::string& lastName,
                              const std::string& phone, const std::string& specialization) {
     Trainer trainer(nextTrainerId_, firstName, lastName, phone, specialization);
@@ -185,4 +265,14 @@ std::vector<const TrainingSession*> GymSystem::getTrainerSessions(int trainerId)
         }
     }
     return result;
+}
+
+int GymSystem::countActiveMemberships(const std::string& date) const {
+    int count = 0;
+    for (const Client& client : clients_) {
+        if (hasActiveMembership(client.getId(), date)) {
+            ++count;
+        }
+    }
+    return count;
 }
