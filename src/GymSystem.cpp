@@ -353,6 +353,64 @@ std::vector<const TrainingSession*> GymSystem::getTrainerSessions(int trainerId)
     return result;
 }
 
+int GymSystem::checkIn(int clientId, const std::string& dateTime) {
+    AttendanceRecord record(nextAttendanceId_, clientId, dateTime);
+    if (findClient(clientId) == nullptr) {
+        throw std::invalid_argument("Klients nav atrasts.");
+    }
+    if (findOpenAttendance(clientId) != nullptr) {
+        throw std::invalid_argument("Klients jau ir atzīmēts kā esošs sporta zālē.");
+    }
+    if (!hasActiveMembership(clientId, record.getDate())) {
+        throw std::invalid_argument("Klientam nav derīga abonementa, ieeja nav atļauta.");
+    }
+    addAttendance(record);
+    return record.getId();
+}
+
+void GymSystem::checkOut(int clientId, const std::string& dateTime) {
+    AttendanceRecord* record = findOpenAttendance(clientId);
+    if (record == nullptr) {
+        throw std::invalid_argument("Klients nav atzīmēts kā esošs sporta zālē.");
+    }
+    record->setCheckOut(dateTime);
+}
+
+void GymSystem::addAttendance(const AttendanceRecord& record) {
+    for (const AttendanceRecord& existing : attendance_) {
+        if (existing.getId() == record.getId()) {
+            throw std::invalid_argument("Apmeklējums ar šādu ID jau eksistē.");
+        }
+    }
+    if (findClient(record.getClientId()) == nullptr) {
+        throw std::invalid_argument("Apmeklējumam norādītais klients neeksistē.");
+    }
+    attendance_.push_back(record);
+    nextAttendanceId_ = std::max(nextAttendanceId_, record.getId() + 1);
+}
+
+std::vector<const AttendanceRecord*> GymSystem::getClientAttendance(int clientId) const {
+    std::vector<const AttendanceRecord*> result;
+    for (const AttendanceRecord& record : attendance_) {
+        if (record.getClientId() == clientId) {
+            result.push_back(&record);
+        }
+    }
+    return result;
+}
+
+std::vector<const AttendanceRecord*> GymSystem::getClientsInside() const {
+    std::vector<const AttendanceRecord*> result;
+    for (const AttendanceRecord& record : attendance_) {
+        if (record.isInside()) {
+            result.push_back(&record);
+        }
+    }
+    return result;
+}
+
+const std::vector<AttendanceRecord>& GymSystem::getAttendance() const { return attendance_; }
+
 int GymSystem::countActiveMemberships(const std::string& date) const {
     int count = 0;
     for (const Client& client : clients_) {
@@ -367,6 +425,15 @@ TrainingSession* GymSystem::findSessionPtr(int id) {
     auto found = std::find_if(sessions_.begin(), sessions_.end(),
                               [id](const TrainingSession& s) { return s.getId() == id; });
     return found == sessions_.end() ? nullptr : &*found;
+}
+
+AttendanceRecord* GymSystem::findOpenAttendance(int clientId) {
+    for (AttendanceRecord& record : attendance_) {
+        if (record.getClientId() == clientId && record.isInside()) {
+            return &record;
+        }
+    }
+    return nullptr;
 }
 
 void GymSystem::checkTrainerAvailable(int trainerId, const std::string& date,

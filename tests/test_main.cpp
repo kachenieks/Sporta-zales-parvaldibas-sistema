@@ -287,6 +287,29 @@ void testSessionsInSystem() {
     assert(gym.findTrainer(1) == nullptr);
 }
 
+void testAttendanceInSystem() {
+    GymSystem gym;
+    fillBasicData(gym);
+    assert(throwsInvalidArgument([&gym] { gym.checkIn(1, "2026-03-10 10:00"); }));
+    gym.assignMembership(1, 1, "2026-03-01");
+    gym.checkIn(1, "2026-03-10 10:00");
+    assert(gym.getClientsInside().size() == 1);
+    assert(throwsInvalidArgument([&gym] { gym.checkIn(1, "2026-03-10 10:05"); }));
+    assert(throwsInvalidArgument([&gym] { gym.checkIn(1, "slikts laiks"); }));
+    assert(throwsInvalidArgument([&gym] { gym.checkIn(77, "2026-03-10 10:00"); }));
+
+    gym.checkOut(1, "2026-03-10 11:30");
+    assert(gym.getClientsInside().empty());
+    assert(throwsInvalidArgument([&gym] { gym.checkOut(1, "2026-03-10 12:00"); }));
+
+    gym.checkIn(1, "2026-03-11 10:00");
+    assert(gym.getClientAttendance(1).size() == 2);
+    assert(gym.getAttendance().size() == 2);
+    // Pēc abonementa beigām ieeja nav atļauta.
+    gym.checkOut(1, "2026-03-11 11:00");
+    assert(throwsInvalidArgument([&gym] { gym.checkIn(1, "2026-04-15 10:00"); }));
+}
+
 }  // namespace
 
 int main() {
@@ -302,6 +325,7 @@ int main() {
     testClientsInSystem();
     testMembershipsInSystem();
     testSessionsInSystem();
+    testAttendanceInSystem();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }

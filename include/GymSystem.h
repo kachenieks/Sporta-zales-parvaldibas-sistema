@@ -119,11 +119,27 @@ public:
 
     std::vector<const TrainingSession*> getTrainerSessions(int trainerId) const;
 
+    /** Reģistrē klienta ierašanos. dateTime formāts: GGGG-MM-DD HH:MM. Atgriež apmeklējuma ID. */
+    int checkIn(int clientId, const std::string& dateTime);
+
+    /** Reģistrē klienta aiziešanu. Klientam jābūt atzīmētam kā esošam zālē. */
+    void checkOut(int clientId, const std::string& dateTime);
+
+    /** Pievieno jau izveidotu apmeklējumu (izmanto arī datu ielasīšanai no faila). */
+    void addAttendance(const AttendanceRecord& record);
+
+    std::vector<const AttendanceRecord*> getClientAttendance(int clientId) const;
+
+    std::vector<const AttendanceRecord*> getClientsInside() const;
+
+    const std::vector<AttendanceRecord>& getAttendance() const;
+
     /** Saskaita klientus, kuriem norādītajā datumā ir derīgs abonements. */
     int countActiveMemberships(const std::string& date) const;
 
 private:
     TrainingSession* findSessionPtr(int id);
+    AttendanceRecord* findOpenAttendance(int clientId);
     void checkTrainerAvailable(int trainerId, const std::string& date, const std::string& time,
                                int ignoredSessionId) const;
 
