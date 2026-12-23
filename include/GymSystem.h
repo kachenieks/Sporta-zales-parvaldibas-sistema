@@ -57,6 +57,22 @@ public:
 
     const std::vector<MembershipPlan>& getPlans() const;
 
+    int createTrainer(const std::string& firstName, const std::string& lastName,
+                      const std::string& phone, const std::string& specialization);
+
+    void addTrainer(const Trainer& trainer);
+
+    const Trainer* findTrainer(int id) const;
+
+    void updateTrainer(const Trainer& trainer);
+
+    /** Dzēš treneri. Nedrīkst dzēst treneri, kuram ir piesaistītas nodarbības. */
+    void removeTrainer(int id);
+
+    const std::vector<Trainer>& getTrainers() const;
+
+    std::vector<const TrainingSession*> getTrainerSessions(int trainerId) const;
+
 private:
 
 

@@ -131,3 +131,58 @@ void GymSystem::addDefaultPlans() {
 }
 
 const std::vector<MembershipPlan>& GymSystem::getPlans() const { return plans_; }
+
+int GymSystem::createTrainer(const std::string& firstName, const std::string& lastName,
+                             const std::string& phone, const std::string& specialization) {
+    Trainer trainer(nextTrainerId_, firstName, lastName, phone, specialization);
+    addTrainer(trainer);
+    return trainer.getId();
+}
+
+void GymSystem::addTrainer(const Trainer& trainer) {
+    if (findTrainer(trainer.getId()) != nullptr) {
+        throw std::invalid_argument("Treneris ar šādu ID jau eksistē.");
+    }
+    trainers_.push_back(trainer);
+    nextTrainerId_ = std::max(nextTrainerId_, trainer.getId() + 1);
+}
+
+const Trainer* GymSystem::findTrainer(int id) const {
+    auto found = std::find_if(trainers_.begin(), trainers_.end(),
+                              [id](const Trainer& trainer) { return trainer.getId() == id; });
+    return found == trainers_.end() ? nullptr : &*found;
+}
+
+void GymSystem::updateTrainer(const Trainer& trainer) {
+    auto found = std::find_if(trainers_.begin(), trainers_.end(), [&trainer](const Trainer& item) {
+        return item.getId() == trainer.getId();
+    });
+    if (found == trainers_.end()) {
+        throw std::invalid_argument("Treneris nav atrasts.");
+    }
+    *found = trainer;
+}
+
+void GymSystem::removeTrainer(int id) {
+    auto found = std::find_if(trainers_.begin(), trainers_.end(),
+                              [id](const Trainer& trainer) { return trainer.getId() == id; });
+    if (found == trainers_.end()) {
+        throw std::invalid_argument("Treneris nav atrasts.");
+    }
+    if (!getTrainerSessions(id).empty()) {
+        throw std::invalid_argument("Trenerim ir piesaistītas nodarbības. Vispirms nomainiet treneri vai dzēsiet nodarbības.");
+    }
+    trainers_.erase(found);
+}
+
+const std::vector<Trainer>& GymSystem::getTrainers() const { return trainers_; }
+
+std::vector<const TrainingSession*> GymSystem::getTrainerSessions(int trainerId) const {
+    std::vector<const TrainingSession*> result;
+    for (const TrainingSession& session : sessions_) {
+        if (session.getTrainerId() == trainerId) {
+            result.push_back(&session);
+        }
+    }
+    return result;
+}
