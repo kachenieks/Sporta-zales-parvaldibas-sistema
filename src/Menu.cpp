@@ -6,6 +6,105 @@
 
 Menu::Menu(GymSystem& gym, const Storage& storage) : gym_(gym), storage_(storage) {}
 
+void Menu::clientMenu() {
+    while (true) {
+        std::cout << "\nKlientu pārvaldība\n"
+                  << "1. Pievienot klientu\n"
+                  << "2. Meklēt klientu\n"
+                  << "3. Rediģēt klientu\n"
+                  << "4. Dzēst klientu\n"
+                  << "5. Klientu saraksts\n"
+                  << "0. Atpakaļ\n";
+        switch (Utils::readInt("Izvēle: ", 0, 5)) {
+            case 1: safely([this] { addClient(); }); break;
+            case 2: safely([this] { searchClients(); }); break;
+            case 3: safely([this] { editClient(); }); break;
+            case 4: safely([this] { deleteClient(); }); break;
+            case 5: safely([this] { listClients(); }); break;
+            default: return;
+        }
+    }
+}
+
+void Menu::addClient() {
+    std::string firstName = Utils::readNonEmpty("Vārds: ");
+    std::string lastName = Utils::readNonEmpty("Uzvārds: ");
+    std::string phone = Utils::readPhone("Tālrunis: ");
+    std::string email = Utils::readEmail("E-pasts (var atstāt tukšu): ");
+    int id = gym_.createClient(firstName, lastName, phone, email, Utils::getToday());
+    std::cout << "Klients pievienots, ID: " << id << "\n";
+    saveData();
+}
+
+void Menu::searchClients() const {
+    std::string query = Utils::readNonEmpty("Meklēt pēc ID, vārda, tālruņa vai e-pasta: ");
+    std::vector<const Client*> found = gym_.searchClients(query);
+    if (found.empty()) {
+        std::cout << "Neviens klients netika atrasts.\n";
+        return;
+    }
+    std::cout << "Atrasti klienti: " << found.size() << "\n";
+    for (const Client* client : found) {
+        std::cout << clientLine(*client) << "\n";
+    }
+}
+
+void Menu::editClient() {
+    const Client* client = askClient();
+    if (client == nullptr) {
+        return;
+    }
+    std::cout << "Atstājiet lauku tukšu, lai saglabātu pašreizējo vērtību.\n";
+    // Izmaiņas veicam kopijai, lai kļūdas gadījumā oriģinālie dati nemainītos.
+    Client changed = *client;
+    std::string value = Utils::readLine("Vārds [" + changed.getFirstName() + "]: ");
+    if (!value.empty()) {
+        changed.setFirstName(value);
+    }
+    value = Utils::readLine("Uzvārds [" + changed.getLastName() + "]: ");
+    if (!value.empty()) {
+        changed.setLastName(value);
+    }
+    value = Utils::readLine("Tālrunis [" + changed.getPhone() + "]: ");
+    if (!value.empty()) {
+        changed.setPhone(value);
+    }
+    value = Utils::readLine("E-pasts [" + changed.getEmail() + "] (\"-\" lai dzēstu): ");
+    if (value == "-") {
+        changed.setEmail("");
+    } else if (!value.empty()) {
+        changed.setEmail(value);
+    }
+    gym_.updateClient(changed);
+    std::cout << "Klienta dati atjaunināti.\n";
+    saveData();
+}
+
+void Menu::deleteClient() {
+    const Client* client = askClient();
+    if (client == nullptr) {
+        return;
+    }
+    std::cout << "Tiks dzēsti arī klienta abonementi, apmeklējumi un nodarbību reģistrācijas.\n";
+    if (!Utils::readYesNo("Vai tiešām dzēst klientu " + client->getFullName() + "?")) {
+        std::cout << "Dzēšana atcelta.\n";
+        return;
+    }
+    gym_.removeClient(client->getId());
+    std::cout << "Klients dzēsts.\n";
+    saveData();
+}
+
+void Menu::listClients() const {
+    if (gym_.getClients().empty()) {
+        std::cout << "Klientu saraksts ir tukšs.\n";
+        return;
+    }
+    for (const Client& client : gym_.getClients()) {
+        std::cout << clientLine(client) << "\n";
+    }
+}
+
 void Menu::safely(const std::function<void()>& action) const {
     try {
         action();
