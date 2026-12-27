@@ -12,6 +12,7 @@
 #include "TrainingSession.h"
 #include "AttendanceRecord.h"
 #include "GymSystem.h"
+#include "Storage.h"
 
 namespace {
 
@@ -352,6 +353,18 @@ void testRemoveClientCascade() {
     assert(gym.getTotalRevenue() == 0.0);
 }
 
+void testStorageUnwritableDirectory() {
+    GymSystem gym;
+    Storage storage("tests/neeksistejosa_mape/");
+    bool failed = false;
+    try {
+        storage.save(gym);
+    } catch (const std::runtime_error&) {
+        failed = true;
+    }
+    assert(failed);
+}
+
 }  // namespace
 
 int main() {
@@ -370,6 +383,7 @@ int main() {
     testAttendanceInSystem();
     testRevenueAndPopularSessions();
     testRemoveClientCascade();
+    testStorageUnwritableDirectory();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
