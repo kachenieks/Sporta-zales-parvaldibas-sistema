@@ -1,22 +1,23 @@
 #include <cassert>
+#include <cstdio>
+#include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
-#include <cstdio>
-#include <fstream>
 
-#include "Utils.h"
-#include "Client.h"
-#include "Person.h"
-#include "Trainer.h"
-#include "MembershipPlan.h"
-#include "Membership.h"
-#include "TrainingSession.h"
 #include "AttendanceRecord.h"
+#include "Client.h"
 #include "GymSystem.h"
+#include "Membership.h"
+#include "MembershipPlan.h"
 #include "Storage.h"
+#include "Trainer.h"
+#include "TrainingSession.h"
+#include "Utils.h"
 
 namespace {
+
+const char* const kTestDirectory = "tests/data/";
 
 /** Pārbauda, ka darbība met std::invalid_argument. */
 template <typename Action>
@@ -28,8 +29,6 @@ bool throwsInvalidArgument(Action action) {
     }
     return false;
 }
-
-const char* const kTestDirectory = "tests/data/";
 
 void removeTestFiles() {
     const char* names[] = {"plans.txt",       "clients.txt",  "trainers.txt",
@@ -265,6 +264,33 @@ void testMembershipsInSystem() {
     assert(gym.findPlan(2) == nullptr);
 }
 
+void testRevenueAndPopularSessions() {
+    GymSystem gym;
+    fillBasicData(gym);
+    gym.createPlan("Gada", 365, 249.0);
+    gym.assignMembership(1, 1, "2026-03-01");
+    gym.assignMembership(1, 2, "2026-03-01");
+    assert(gym.getTotalRevenue() > 278.89 && gym.getTotalRevenue() < 278.91);
+    assert(gym.getPlanRevenue(2) == 249.0);
+
+    // Cenas maiņa nedrīkst mainīt jau saņemtos ieņēmumus.
+    MembershipPlan plan = *gym.findPlan(1);
+    plan.setPrice(100.0);
+    gym.updatePlan(plan);
+    assert(gym.getPlanRevenue(1) == 29.9);
+
+    gym.createSession("Joga", "2026-03-10", "18:00", 1, 10);
+    gym.createSession("Spēks", "2026-03-11", "18:00", 1, 10);
+    gym.createSession("Joga", "2026-03-12", "18:00", 1, 10);
+    gym.registerClient(1, 1);
+    gym.registerClient(3, 1);
+    gym.registerClient(2, 1);
+    auto popular = gym.getPopularSessions(5);
+    assert(popular.size() == 2);
+    assert(popular[0].first == "Joga" && popular[0].second == 2);
+    assert(gym.getPopularSessions(1).size() == 1);
+}
+
 void testSessionsInSystem() {
     GymSystem gym;
     fillBasicData(gym);
@@ -300,6 +326,21 @@ void testSessionsInSystem() {
     assert(gym.findTrainer(1) == nullptr);
 }
 
+void testRemoveClientCascade() {
+    GymSystem gym;
+    fillBasicData(gym);
+    gym.assignMembership(1, 1, "2026-03-01");
+    int sessionId = gym.createSession("Joga", "2026-03-10", "18:00", 1, 5);
+    gym.registerClient(sessionId, 1);
+    gym.checkIn(1, "2026-03-10 17:30");
+
+    gym.removeClient(1);
+    assert(gym.getMemberships().empty());
+    assert(gym.getAttendance().empty());
+    assert(gym.findSession(sessionId)->getParticipantCount() == 0);
+    assert(gym.getTotalRevenue() == 0.0);
+}
+
 void testAttendanceInSystem() {
     GymSystem gym;
     fillBasicData(gym);
@@ -321,60 +362,6 @@ void testAttendanceInSystem() {
     // Pēc abonementa beigām ieeja nav atļauta.
     gym.checkOut(1, "2026-03-11 11:00");
     assert(throwsInvalidArgument([&gym] { gym.checkIn(1, "2026-04-15 10:00"); }));
-}
-
-void testRevenueAndPopularSessions() {
-    GymSystem gym;
-    fillBasicData(gym);
-    gym.createPlan("Gada", 365, 249.0);
-    gym.assignMembership(1, 1, "2026-03-01");
-    gym.assignMembership(1, 2, "2026-03-01");
-    assert(gym.getTotalRevenue() > 278.89 && gym.getTotalRevenue() < 278.91);
-    assert(gym.getPlanRevenue(2) == 249.0);
-
-    // Cenas maiņa nedrīkst mainīt jau saņemtos ieņēmumus.
-    MembershipPlan plan = *gym.findPlan(1);
-    plan.setPrice(100.0);
-    gym.updatePlan(plan);
-    assert(gym.getPlanRevenue(1) == 29.9);
-
-    gym.createSession("Joga", "2026-03-10", "18:00", 1, 10);
-    gym.createSession("Spēks", "2026-03-11", "18:00", 1, 10);
-    gym.createSession("Joga", "2026-03-12", "18:00", 1, 10);
-    gym.registerClient(1, 1);
-    gym.registerClient(3, 1);
-    gym.registerClient(2, 1);
-    auto popular = gym.getPopularSessions(5);
-    assert(popular.size() == 2);
-    assert(popular[0].first == "Joga" && popular[0].second == 2);
-    assert(gym.getPopularSessions(1).size() == 1);
-}
-
-void testRemoveClientCascade() {
-    GymSystem gym;
-    fillBasicData(gym);
-    gym.assignMembership(1, 1, "2026-03-01");
-    int sessionId = gym.createSession("Joga", "2026-03-10", "18:00", 1, 5);
-    gym.registerClient(sessionId, 1);
-    gym.checkIn(1, "2026-03-10 17:30");
-
-    gym.removeClient(1);
-    assert(gym.getMemberships().empty());
-    assert(gym.getAttendance().empty());
-    assert(gym.findSession(sessionId)->getParticipantCount() == 0);
-    assert(gym.getTotalRevenue() == 0.0);
-}
-
-void testStorageUnwritableDirectory() {
-    GymSystem gym;
-    Storage storage("tests/neeksistejosa_mape/");
-    bool failed = false;
-    try {
-        storage.save(gym);
-    } catch (const std::runtime_error&) {
-        failed = true;
-    }
-    assert(failed);
 }
 
 void testStorageRoundTrip() {
@@ -415,6 +402,47 @@ void testStorageMissingFiles() {
     assert(gym.getClients().empty());
 }
 
+void testStorageCorruptedRecords() {
+    removeTestFiles();
+    {
+        std::ofstream clients(std::string(kTestDirectory) + "clients.txt");
+        clients << "1|Anna|Ozola|20000001||2026-01-01\n";
+        clients << "šis nav korekts ieraksts\n";
+        clients << "\n";
+        clients << "2|Jānis|Bērziņš|abc||2026-01-01\n";
+        clients << "x|Eva|Liepa|20000003||2026-01-01\n";
+        clients << "1|Dublikāts|Klients|20000004||2026-01-01\n";
+        clients << "3|Marta|Kalniņa|20000005||2026-01-01\r\n";
+        std::ofstream memberships(std::string(kTestDirectory) + "memberships.txt");
+        memberships << "1|1|1|2026-03-01|2026-03-30|29.90\n";
+        memberships << "2|1|1|2026-03-01|2026-03-30|29.90\n";
+        std::ofstream plans(std::string(kTestDirectory) + "plans.txt");
+        plans << "1|Mēneša|30|29.90\n";
+    }
+    GymSystem gym;
+    Storage storage(kTestDirectory);
+    LoadReport report = storage.load(gym);
+    assert(gym.getClients().size() == 2);
+    assert(gym.findClient(1)->getFirstName() == "Anna");
+    assert(gym.findClient(3) != nullptr);
+    // 4 bojātas klientu rindas.
+    assert(report.skippedRecords == 4);
+    assert(gym.getMemberships().size() == 2);
+    removeTestFiles();
+}
+
+void testStorageUnwritableDirectory() {
+    GymSystem gym;
+    Storage storage("tests/neeksistejosa_mape/");
+    bool failed = false;
+    try {
+        storage.save(gym);
+    } catch (const std::runtime_error&) {
+        failed = true;
+    }
+    assert(failed);
+}
+
 }  // namespace
 
 int main() {
@@ -429,13 +457,14 @@ int main() {
     testAttendanceRecord();
     testClientsInSystem();
     testMembershipsInSystem();
-    testSessionsInSystem();
-    testAttendanceInSystem();
     testRevenueAndPopularSessions();
+    testSessionsInSystem();
     testRemoveClientCascade();
-    testStorageUnwritableDirectory();
+    testAttendanceInSystem();
     testStorageRoundTrip();
     testStorageMissingFiles();
+    testStorageCorruptedRecords();
+    testStorageUnwritableDirectory();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
