@@ -2,6 +2,8 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <cstdio>
+#include <fstream>
 
 #include "Utils.h"
 #include "Client.h"
@@ -25,6 +27,16 @@ bool throwsInvalidArgument(Action action) {
         return true;
     }
     return false;
+}
+
+const char* const kTestDirectory = "tests/data/";
+
+void removeTestFiles() {
+    const char* names[] = {"plans.txt",       "clients.txt",  "trainers.txt",
+                           "memberships.txt", "sessions.txt", "attendance.txt"};
+    for (const char* name : names) {
+        std::remove((std::string(kTestDirectory) + name).c_str());
+    }
 }
 
 /** Sagatavo sistēmu ar vienu abonementa veidu, klientu un treneri. */
@@ -365,6 +377,44 @@ void testStorageUnwritableDirectory() {
     assert(failed);
 }
 
+void testStorageRoundTrip() {
+    removeTestFiles();
+    GymSystem gym;
+    fillBasicData(gym);
+    gym.assignMembership(1, 1, "2026-03-01");
+    int sessionId = gym.createSession("Joga", "2026-03-10", "18:00", 1, 5);
+    gym.registerClient(sessionId, 1);
+    gym.checkIn(1, "2026-03-10 17:30");
+
+    Storage storage(kTestDirectory);
+    storage.save(gym);
+
+    GymSystem loaded;
+    LoadReport report = storage.load(loaded);
+    assert(report.skippedRecords == 0);
+    assert(report.warnings.empty());
+    assert(report.loadedRecords == 6);
+    assert(loaded.getClients().size() == 1);
+    assert(loaded.findClient(1)->getEmail() == "anna@piemers.lv");
+    assert(loaded.getTrainers().size() == 1);
+    assert(loaded.getMembershipEnd(1) == "2026-03-30");
+    assert(loaded.findSession(sessionId)->hasParticipant(1));
+    assert(loaded.getClientsInside().size() == 1);
+    // Pēc ielasīšanas jaunie ID turpina numerāciju.
+    assert(loaded.createClient("Jauns", "Klients", "20000009", "", "2026-03-01") == 2);
+    removeTestFiles();
+}
+
+void testStorageMissingFiles() {
+    removeTestFiles();
+    GymSystem gym;
+    Storage storage(kTestDirectory);
+    LoadReport report = storage.load(gym);
+    assert(report.loadedRecords == 0);
+    assert(report.warnings.size() == 6);
+    assert(gym.getClients().empty());
+}
+
 }  // namespace
 
 int main() {
@@ -384,6 +434,8 @@ int main() {
     testRevenueAndPopularSessions();
     testRemoveClientCascade();
     testStorageUnwritableDirectory();
+    testStorageRoundTrip();
+    testStorageMissingFiles();
     std::cout << "Visi testi veiksmīgi izpildīti.\n";
     return 0;
 }
