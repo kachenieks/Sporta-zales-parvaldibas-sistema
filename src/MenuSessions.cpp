@@ -27,6 +27,24 @@ void Menu::sessionMenu() {
     }
 }
 
+void Menu::attendanceMenu() {
+    while (true) {
+        std::cout << "\nApmeklējumu uzskaite\n"
+                  << "1. Reģistrēt klienta ierašanos\n"
+                  << "2. Reģistrēt klienta aiziešanu\n"
+                  << "3. Klienta apmeklējumu vēsture\n"
+                  << "4. Šobrīd zālē esošie klienti\n"
+                  << "0. Atpakaļ\n";
+        switch (Utils::readInt("Izvēle: ", 0, 4)) {
+            case 1: safely([this] { checkIn(); }); break;
+            case 2: safely([this] { checkOut(); }); break;
+            case 3: safely([this] { showClientAttendance(); }); break;
+            case 4: safely([this] { showClientsInside(); }); break;
+            default: return;
+        }
+    }
+}
+
 void Menu::createSession() {
     if (gym_.getTrainers().empty()) {
         std::cout << "Vispirms jāpievieno vismaz viens treneris.\n";
@@ -157,5 +175,57 @@ void Menu::showSessionParticipants() const {
         if (client != nullptr) {
             std::cout << "  " << client->describe() << "\n";
         }
+    }
+}
+
+void Menu::checkIn() {
+    const Client* client = askClient();
+    if (client == nullptr) {
+        return;
+    }
+    // Ieeja tiek atļauta tikai tad, ja klientam šodien ir derīgs abonements.
+    gym_.checkIn(client->getId(), Utils::getNow());
+    std::cout << client->getFullName() << " ir ieradies. Abonements derīgs līdz "
+              << gym_.getMembershipEnd(client->getId()) << ".\n";
+    saveData();
+}
+
+void Menu::checkOut() {
+    const Client* client = askClient();
+    if (client == nullptr) {
+        return;
+    }
+    gym_.checkOut(client->getId(), Utils::getNow());
+    std::cout << client->getFullName() << " ir aizgājis.\n";
+    saveData();
+}
+
+void Menu::showClientAttendance() const {
+    const Client* client = askClient();
+    if (client == nullptr) {
+        return;
+    }
+    std::vector<const AttendanceRecord*> records = gym_.getClientAttendance(client->getId());
+    if (records.empty()) {
+        std::cout << "Klientam nav apmeklējumu.\n";
+        return;
+    }
+    std::cout << "Apmeklējumu skaits: " << records.size() << "\n";
+    for (const AttendanceRecord* record : records) {
+        std::cout << record->describe() << "\n";
+    }
+}
+
+void Menu::showClientsInside() const {
+    std::vector<const AttendanceRecord*> inside = gym_.getClientsInside();
+    if (inside.empty()) {
+        std::cout << "Šobrīd zālē neviena klienta nav.\n";
+        return;
+    }
+    std::cout << "Šobrīd zālē: " << inside.size() << "\n";
+    for (const AttendanceRecord* record : inside) {
+        const Client* client = gym_.findClient(record->getClientId());
+        std::cout << "  " << (client != nullptr ? client->getFullName() : "(nezināms klients)")
+                  << ", ierašanās: " << record->getCheckIn() << "\n";
     }
 }
