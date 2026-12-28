@@ -26,6 +26,32 @@ void Menu::clientMenu() {
     }
 }
 
+void Menu::membershipMenu() {
+    while (true) {
+        std::cout << "\nAbonementu pārvaldība\n"
+                  << "1. Abonementu veidu saraksts\n"
+                  << "2. Pievienot abonementa veidu\n"
+                  << "3. Mainīt abonementa veidu\n"
+                  << "4. Dzēst abonementa veidu\n"
+                  << "5. Piešķirt abonementu klientam\n"
+                  << "6. Pagarināt klienta abonementu\n"
+                  << "7. Pārbaudīt klienta abonementa derīgumu\n"
+                  << "8. Klienta abonementu vēsture\n"
+                  << "0. Atpakaļ\n";
+        switch (Utils::readInt("Izvēle: ", 0, 8)) {
+            case 1: safely([this] { listPlans(); }); break;
+            case 2: safely([this] { addPlan(); }); break;
+            case 3: safely([this] { editPlan(); }); break;
+            case 4: safely([this] { deletePlan(); }); break;
+            case 5: safely([this] { assignMembership(); }); break;
+            case 6: safely([this] { extendMembership(); }); break;
+            case 7: safely([this] { checkMembership(); }); break;
+            case 8: safely([this] { showClientMemberships(); }); break;
+            default: return;
+        }
+    }
+}
+
 void Menu::addClient() {
     std::string firstName = Utils::readNonEmpty("Vārds: ");
     std::string lastName = Utils::readNonEmpty("Uzvārds: ");
@@ -161,6 +187,77 @@ void Menu::deletePlan() {
     gym_.removePlan(plan->getId());
     std::cout << "Abonementa veids dzēsts.\n";
     saveData();
+}
+
+void Menu::assignMembership() {
+    const Client* client = askClient();
+    if (client == nullptr) {
+        return;
+    }
+    listPlans();
+    const MembershipPlan* plan = askPlan();
+    if (plan == nullptr) {
+        return;
+    }
+    std::string startDate = Utils::readLine("Sākuma datums GGGG-MM-DD (Enter = šodien): ");
+    if (startDate.empty()) {
+        startDate = Utils::getToday();
+    }
+    gym_.assignMembership(client->getId(), plan->getId(), startDate);
+    std::cout << "Abonements piešķirts. Derīgs līdz " << gym_.getMembershipEnd(client->getId())
+              << ", maksa: " << Utils::formatMoney(plan->getPrice()) << "\n";
+    saveData();
+}
+
+void Menu::extendMembership() {
+    const Client* client = askClient();
+    if (client == nullptr) {
+        return;
+    }
+    listPlans();
+    const MembershipPlan* plan = askPlan();
+    if (plan == nullptr) {
+        return;
+    }
+    gym_.extendMembership(client->getId(), plan->getId(), Utils::getToday());
+    std::cout << "Abonements pagarināts. Jaunais derīguma termiņš: "
+              << gym_.getMembershipEnd(client->getId())
+              << ", maksa: " << Utils::formatMoney(plan->getPrice()) << "\n";
+    saveData();
+}
+
+void Menu::checkMembership() const {
+    const Client* client = askClient();
+    if (client == nullptr) {
+        return;
+    }
+    std::string today = Utils::getToday();
+    std::string endDate = gym_.getMembershipEnd(client->getId());
+    if (gym_.hasActiveMembership(client->getId(), today)) {
+        std::cout << client->getFullName() << ": abonements ir derīgs līdz " << endDate << ".\n";
+    } else if (!endDate.empty()) {
+        std::cout << client->getFullName() << ": abonements nav derīgs (pēdējais beidzās " << endDate
+                  << ").\n";
+    } else {
+        std::cout << client->getFullName() << ": klientam vēl nav neviena abonementa.\n";
+    }
+}
+
+void Menu::showClientMemberships() const {
+    const Client* client = askClient();
+    if (client == nullptr) {
+        return;
+    }
+    std::vector<const Membership*> memberships = gym_.getClientMemberships(client->getId());
+    if (memberships.empty()) {
+        std::cout << "Klientam nav abonementu.\n";
+        return;
+    }
+    for (const Membership* membership : memberships) {
+        const MembershipPlan* plan = gym_.findPlan(membership->getPlanId());
+        std::cout << membership->describe(plan != nullptr ? plan->getName() : "(nezināms veids)")
+                  << "\n";
+    }
 }
 
 void Menu::safely(const std::function<void()>& action) const {
