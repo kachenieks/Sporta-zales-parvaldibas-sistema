@@ -105,6 +105,64 @@ void Menu::listClients() const {
     }
 }
 
+void Menu::listPlans() const {
+    if (gym_.getPlans().empty()) {
+        std::cout << "Nav neviena abonementa veida.\n";
+        return;
+    }
+    for (const MembershipPlan& plan : gym_.getPlans()) {
+        std::cout << plan.describe() << "\n";
+    }
+}
+
+void Menu::addPlan() {
+    std::string name = Utils::readNonEmpty("Nosaukums: ");
+    int days = Utils::readInt("Derīguma ilgums dienās (1-3650): ", 1, 3650);
+    double price = Utils::readDouble("Cena EUR: ", 0.0);
+    int id = gym_.createPlan(name, days, price);
+    std::cout << "Abonementa veids pievienots, ID: " << id << "\n";
+    saveData();
+}
+
+void Menu::editPlan() {
+    const MembershipPlan* plan = askPlan();
+    if (plan == nullptr) {
+        return;
+    }
+    std::cout << "Atstājiet lauku tukšu, lai saglabātu pašreizējo vērtību.\n";
+    std::cout << "Jaunā cena attieksies tikai uz turpmāk piešķirtajiem abonementiem.\n";
+    MembershipPlan changed = *plan;
+    std::string value = Utils::readLine("Nosaukums [" + changed.getName() + "]: ");
+    if (!value.empty()) {
+        changed.setName(value);
+    }
+    value = Utils::readLine("Ilgums dienās [" + std::to_string(changed.getDurationDays()) + "]: ");
+    if (!value.empty()) {
+        changed.setDurationDays(Utils::toInt(value, "Ilgums"));
+    }
+    value = Utils::readLine("Cena EUR [" + Utils::formatMoney(changed.getPrice()) + "]: ");
+    if (!value.empty()) {
+        changed.setPrice(Utils::toDouble(value, "Cena"));
+    }
+    gym_.updatePlan(changed);
+    std::cout << "Abonementa veids atjaunināts.\n";
+    saveData();
+}
+
+void Menu::deletePlan() {
+    const MembershipPlan* plan = askPlan();
+    if (plan == nullptr) {
+        return;
+    }
+    if (!Utils::readYesNo("Vai tiešām dzēst abonementa veidu " + plan->getName() + "?")) {
+        std::cout << "Dzēšana atcelta.\n";
+        return;
+    }
+    gym_.removePlan(plan->getId());
+    std::cout << "Abonementa veids dzēsts.\n";
+    saveData();
+}
+
 void Menu::safely(const std::function<void()>& action) const {
     try {
         action();
