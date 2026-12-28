@@ -52,6 +52,28 @@ void Menu::membershipMenu() {
     }
 }
 
+void Menu::trainerMenu() {
+    while (true) {
+        std::cout << "\nTreneru pārvaldība\n"
+                  << "1. Pievienot treneri\n"
+                  << "2. Rediģēt treneri\n"
+                  << "3. Dzēst treneri\n"
+                  << "4. Treneru saraksts\n"
+                  << "5. Trenera nodarbības\n"
+                  << "6. Piesaistīt treneri nodarbībai\n"
+                  << "0. Atpakaļ\n";
+        switch (Utils::readInt("Izvēle: ", 0, 6)) {
+            case 1: safely([this] { addTrainer(); }); break;
+            case 2: safely([this] { editTrainer(); }); break;
+            case 3: safely([this] { deleteTrainer(); }); break;
+            case 4: safely([this] { listTrainers(); }); break;
+            case 5: safely([this] { showTrainerSessions(); }); break;
+            case 6: safely([this] { assignTrainerToSession(); }); break;
+            default: return;
+        }
+    }
+}
+
 void Menu::addClient() {
     std::string firstName = Utils::readNonEmpty("Vārds: ");
     std::string lastName = Utils::readNonEmpty("Uzvārds: ");
@@ -257,6 +279,83 @@ void Menu::showClientMemberships() const {
         const MembershipPlan* plan = gym_.findPlan(membership->getPlanId());
         std::cout << membership->describe(plan != nullptr ? plan->getName() : "(nezināms veids)")
                   << "\n";
+    }
+}
+
+void Menu::addTrainer() {
+    std::string firstName = Utils::readNonEmpty("Vārds: ");
+    std::string lastName = Utils::readNonEmpty("Uzvārds: ");
+    std::string phone = Utils::readPhone("Tālrunis: ");
+    std::string specialization = Utils::readNonEmpty("Specializācija: ");
+    int id = gym_.createTrainer(firstName, lastName, phone, specialization);
+    std::cout << "Treneris pievienots, ID: " << id << "\n";
+    saveData();
+}
+
+void Menu::editTrainer() {
+    const Trainer* trainer = askTrainer();
+    if (trainer == nullptr) {
+        return;
+    }
+    std::cout << "Atstājiet lauku tukšu, lai saglabātu pašreizējo vērtību.\n";
+    Trainer changed = *trainer;
+    std::string value = Utils::readLine("Vārds [" + changed.getFirstName() + "]: ");
+    if (!value.empty()) {
+        changed.setFirstName(value);
+    }
+    value = Utils::readLine("Uzvārds [" + changed.getLastName() + "]: ");
+    if (!value.empty()) {
+        changed.setLastName(value);
+    }
+    value = Utils::readLine("Tālrunis [" + changed.getPhone() + "]: ");
+    if (!value.empty()) {
+        changed.setPhone(value);
+    }
+    value = Utils::readLine("Specializācija [" + changed.getSpecialization() + "]: ");
+    if (!value.empty()) {
+        changed.setSpecialization(value);
+    }
+    gym_.updateTrainer(changed);
+    std::cout << "Trenera dati atjaunināti.\n";
+    saveData();
+}
+
+void Menu::deleteTrainer() {
+    const Trainer* trainer = askTrainer();
+    if (trainer == nullptr) {
+        return;
+    }
+    if (!Utils::readYesNo("Vai tiešām dzēst treneri " + trainer->getFullName() + "?")) {
+        std::cout << "Dzēšana atcelta.\n";
+        return;
+    }
+    gym_.removeTrainer(trainer->getId());
+    std::cout << "Treneris dzēsts.\n";
+    saveData();
+}
+
+void Menu::listTrainers() const {
+    if (gym_.getTrainers().empty()) {
+        std::cout << "Treneru saraksts ir tukšs.\n";
+        return;
+    }
+    for (const Trainer& trainer : gym_.getTrainers()) {
+        std::cout << trainer.describe() << "\n";
+    }
+}
+
+void Menu::showTrainerSessions() const {
+    const Trainer* trainer = askTrainer();
+    if (trainer == nullptr) {
+        return;
+    }
+    std::vector<const TrainingSession*> sessions = gym_.getTrainerSessions(trainer->getId());
+    if (sessions.empty()) {
+        std::cout << "Trenerim nav piesaistītu nodarbību.\n";
+        return;
+    }
+    for (const TrainingSession* session : sessions) {
+        std::cout << session->describe(trainer->getFullName()) << "\n";
     }
 }
 
