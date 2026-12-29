@@ -392,6 +392,10 @@ void GymSystem::addAttendance(const AttendanceRecord& record) {
     if (findClient(record.getClientId()) == nullptr) {
         throw std::invalid_argument("Apmeklējumam norādītais klients neeksistē.");
     }
+    // Arī no faila ielasīts ieraksts nedrīkst atvērt otru apmeklējumu tam pašam klientam.
+    if (record.isInside() && findOpenAttendance(record.getClientId()) != nullptr) {
+        throw std::invalid_argument("Klientam jau ir atvērts apmeklējums.");
+    }
     attendance_.push_back(record);
     nextAttendanceId_ = std::max(nextAttendanceId_, record.getId() + 1);
 }

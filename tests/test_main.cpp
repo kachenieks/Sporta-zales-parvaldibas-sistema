@@ -369,6 +369,10 @@ void testAttendanceInSystem() {
     assert(throwsInvalidArgument([&gym] { gym.checkIn(1, "2026-03-10 10:00"); }));
     gym.assignMembership(1, 1, "2026-03-01");
     gym.checkIn(1, "2026-03-10 10:00");
+    assert(throwsInvalidArgument([&gym] {
+        gym.addAttendance(AttendanceRecord(99, 1, "2026-03-10 10:05"));
+    }));
+    assert(gym.getClientsInside().size() == 1);
     assert(gym.getClientsInside().size() == 1);
     assert(throwsInvalidArgument([&gym] { gym.checkIn(1, "2026-03-10 10:05"); }));
     assert(throwsInvalidArgument([&gym] { gym.checkIn(1, "slikts laiks"); }));
