@@ -295,6 +295,13 @@ void GymSystem::updateSession(const TrainingSession& session) {
     if (findTrainer(session.getTrainerId()) == nullptr) {
         throw std::invalid_argument("Norādītais treneris neeksistē.");
     }
+    // Mainot datumu, atkārtoti pārbaudām jau reģistrētos dalībniekus.
+    for (int clientId : session.getParticipants()) {
+        if (findClient(clientId) == nullptr ||
+            !hasActiveMembership(clientId, session.getDate())) {
+            throw std::invalid_argument("Dalībniekam nav derīga abonementa jaunajā nodarbības datumā.");
+        }
+    }
     checkTrainerAvailable(session.getTrainerId(), session.getDate(), session.getTime(),
                           session.getId());
     *existing = session;

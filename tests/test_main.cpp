@@ -310,6 +310,11 @@ void testSessionsInSystem() {
 
     assert(throwsInvalidArgument([&gym, sessionId] { gym.registerClient(sessionId, 2); }));
     gym.registerClient(sessionId, 1);
+    // Pārcelšana nedrīkst atstāt dalībnieku bez derīga abonementa.
+    TrainingSession moved = *gym.findSession(sessionId);
+    moved.setDate("2026-05-01");
+    assert(throwsInvalidArgument([&gym, &moved] { gym.updateSession(moved); }));
+    assert(gym.findSession(sessionId)->getDate() == "2026-03-10");
     assert(throwsInvalidArgument([&gym, sessionId] { gym.registerClient(sessionId, 1); }));
     assert(gym.findSession(sessionId)->isFull());
     gym.cancelRegistration(sessionId, 1);
