@@ -1,4 +1,5 @@
 #include <cassert>
+#include <limits>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -177,6 +178,17 @@ void testMembershipPlanAndMembership() {
     assert(throwsInvalidArgument([] { Membership(1, 1, 1, "2026-03-01", "slikts", 5.0); }));
     Membership loaded = Membership::fromRecord(Utils::split(membership.toRecord(), '|'));
     assert(loaded.getEndDate() == "2026-03-30");
+    assert(throwsInvalidArgument([] {
+        MembershipPlan(1, "X", 30, std::numeric_limits<double>::quiet_NaN());
+    }));
+    assert(throwsInvalidArgument([&plan] {
+        plan.setPrice(std::numeric_limits<double>::infinity());
+    }));
+    assert(throwsInvalidArgument([] {
+        Membership(1, 1, 1, "2026-03-01", "2026-03-30",
+                   std::numeric_limits<double>::quiet_NaN());
+    }));
+    assert(plan.getPrice() == 29.9);
 }
 
 void testTrainingSession() {

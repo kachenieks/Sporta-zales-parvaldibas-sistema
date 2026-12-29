@@ -1,6 +1,7 @@
 #include "MembershipPlan.h"
 
 #include <iomanip>
+#include <cmath>
 #include <sstream>
 #include <stdexcept>
 
@@ -16,8 +17,9 @@ int checkDuration(int durationDays) {
 }
 
 double checkPrice(double price) {
-    if (price < 0.0) {
-        throw std::invalid_argument("Cena nedrīkst būt negatīva.");
+    // Cenas vērtībai jābūt galīgai un tā nedrīkst būt negatīva.
+    if (!std::isfinite(price) || price < 0.0) {
+        throw std::invalid_argument("Cena nav korekta.");
     }
     return price;
 }

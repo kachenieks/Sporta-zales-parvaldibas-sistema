@@ -1,6 +1,7 @@
 #include "Membership.h"
 
 #include <iomanip>
+#include <cmath>
 #include <sstream>
 #include <stdexcept>
 
@@ -20,8 +21,8 @@ Membership::Membership(int id, int clientId, int planId, const std::string& star
     if (endDate_ < startDate_) {
         throw std::invalid_argument("Beigu datums nedrīkst būt agrāks par sākuma datumu.");
     }
-    if (pricePaid_ < 0.0) {
-        throw std::invalid_argument("Samaksātā summa nedrīkst būt negatīva.");
+    if (!std::isfinite(pricePaid_) || pricePaid_ < 0.0) {
+        throw std::invalid_argument("Samaksātā summa nav korekta.");
     }
 }
 
