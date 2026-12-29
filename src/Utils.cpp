@@ -224,8 +224,16 @@ bool isValidPhone(const std::string& phone) {
 
 bool isValidEmail(const std::string& email) {
     std::size_t at = email.find('@');
-    return at != std::string::npos && at > 0 && email.find('.', at) != std::string::npos &&
-           email.find(' ') == std::string::npos && email.find('|') == std::string::npos;
+    if (at == std::string::npos || at == 0 ||
+        email.find('@', at + 1) != std::string::npos) {
+        return false;
+    }
+    // Domēnā nepieciešams punkts starp netukšām daļām.
+    std::size_t dot = email.find('.', at + 1);
+    if (dot == std::string::npos || dot == at + 1 || email.back() == '.') {
+        return false;
+    }
+    return email.find_first_of(" \t\n\r|") == std::string::npos;
 }
 
 std::string getToday() {

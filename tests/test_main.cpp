@@ -105,6 +105,11 @@ void testUtilsValidation() {
     assert(Utils::isValidEmail("a@b.lv"));
     assert(!Utils::isValidEmail("a@blv"));
     assert(!Utils::isValidEmail("@b.lv"));
+    assert(!Utils::isValidEmail("a@@b."));
+    assert(!Utils::isValidEmail("a@.lv"));
+    assert(!Utils::isValidEmail("a@b."));
+    assert(!Utils::isValidEmail("a@b.lv\t"));
+    assert(Utils::isValidEmail("anna.ozola@piemers.lv"));
     assert(Utils::cleanText("  Jānis ", "Vārds") == "Jānis");
     assert(throwsInvalidArgument([] { Utils::cleanText("   ", "Vārds"); }));
     assert(throwsInvalidArgument([] { Utils::cleanText("a|b", "Vārds"); }));
