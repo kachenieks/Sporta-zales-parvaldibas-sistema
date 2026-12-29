@@ -229,3 +229,31 @@ void Menu::showClientsInside() const {
                   << ", ierašanās: " << record->getCheckIn() << "\n";
     }
 }
+
+void Menu::showStatistics() const {
+    std::cout << "\nStatistika\n"
+              << "Klientu skaits: " << gym_.getClients().size() << "\n"
+              << "Treneru skaits: " << gym_.getTrainers().size() << "\n"
+              << "Aktīvie abonementi šodien: " << gym_.countActiveMemberships(Utils::getToday())
+              << "\n"
+              << "Nodarbību skaits: " << gym_.getSessions().size() << "\n"
+              << "Apmeklējumu skaits kopā: " << gym_.getAttendance().size() << "\n"
+              << "Šobrīd zālē: " << gym_.getClientsInside().size() << "\n"
+              << "Ieņēmumi no abonementiem kopā: " << Utils::formatMoney(gym_.getTotalRevenue())
+              << "\n";
+
+    std::cout << "Ieņēmumi pa abonementu veidiem:\n";
+    for (const MembershipPlan& plan : gym_.getPlans()) {
+        std::cout << "  " << plan.getName() << ": "
+                  << Utils::formatMoney(gym_.getPlanRevenue(plan.getId())) << "\n";
+    }
+
+    std::cout << "Populārākās nodarbības (pēc reģistrāciju skaita):\n";
+    auto popular = gym_.getPopularSessions(5);
+    if (popular.empty()) {
+        std::cout << "  Nav datu.\n";
+    }
+    for (const auto& entry : popular) {
+        std::cout << "  " << entry.first << ": " << entry.second << "\n";
+    }
+}

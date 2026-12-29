@@ -6,6 +6,28 @@
 
 Menu::Menu(GymSystem& gym, const Storage& storage) : gym_(gym), storage_(storage) {}
 
+void Menu::run() {
+    while (true) {
+        std::cout << "\nSporta zāles pārvaldības sistēma\n"
+                  << "1. Klienti\n"
+                  << "2. Abonementi\n"
+                  << "3. Treneri\n"
+                  << "4. Treniņu nodarbības\n"
+                  << "5. Apmeklējumi\n"
+                  << "6. Statistika\n"
+                  << "0. Iziet\n";
+        switch (Utils::readInt("Izvēle: ", 0, 6)) {
+            case 1: clientMenu(); break;
+            case 2: membershipMenu(); break;
+            case 3: trainerMenu(); break;
+            case 4: sessionMenu(); break;
+            case 5: attendanceMenu(); break;
+            case 6: safely([this] { showStatistics(); }); break;
+            default: return;
+        }
+    }
+}
+
 void Menu::clientMenu() {
     while (true) {
         std::cout << "\nKlientu pārvaldība\n"
