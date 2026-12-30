@@ -33,14 +33,17 @@ run: $(TARGET)
 test: $(TEST_BIN)
 	./$(TEST_BIN)
 
-$(TEST_BIN): $(TEST_SRC) $(LIB_OBJ) | $(BUILD)
+$(TEST_BIN): $(TEST_SRC) $(LIB_OBJ) $(wildcard include/*.h) | $(BUILD)
 	$(CXX) $(CXXFLAGS) -Itests -o $@ $(TEST_SRC) $(LIB_OBJ)
 
 clean:
 	rm -rf $(BUILD)
 	rm -f tests/data/*.txt
 
-rebuild: clean all
+# Tīrīšana jāpabeidz pirms atkārtotas kompilēšanas.
+rebuild:
+	$(MAKE) clean
+	$(MAKE) all
 
 lint:
 	clang-tidy $(wildcard src/*.cpp) $(wildcard tests/*.cpp) -- -std=c++17 -Iinclude
