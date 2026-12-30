@@ -8,6 +8,7 @@ namespace {
 
 std::string checkEmail(const std::string& email) {
     std::string clean = Utils::trim(email);
+    // E-pasts nav obligāts, bet aizpildīto adresi validējam.
     if (clean.empty()) {
         return clean;
     }
@@ -47,6 +48,7 @@ std::string Client::describe() const {
 }
 
 std::string Client::toRecord() const {
+    // Kopīgajiem personas laukiem pievienojam tikai klientam raksturīgos datus.
     std::vector<std::string> fields = baseFields();
     fields.push_back(email_);
     fields.push_back(registrationDate_);

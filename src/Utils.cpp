@@ -75,6 +75,7 @@ bool containsIgnoreCase(const std::string& text, const std::string& part) {
 
 std::vector<std::string> split(const std::string& text, char delimiter) {
     std::vector<std::string> parts;
+    // Saglabājam arī tukšus laukus, piemēram, nenorādītu e-pastu vai aiziešanas laiku.
     std::size_t start = 0;
     while (true) {
         std::size_t position = text.find(delimiter, start);
@@ -127,6 +128,7 @@ bool parseInt(const std::string& text, int& result) {
     try {
         std::size_t used = 0;
         int value = std::stoi(clean, &used);
+        // Skaitlim jāaizņem viss ievadītais teksts, ne tikai tā sākums.
         if (used != clean.size()) {
             return false;
         }

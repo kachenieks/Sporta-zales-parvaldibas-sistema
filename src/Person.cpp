@@ -52,5 +52,6 @@ std::string Person::describe() const {
 }
 
 std::vector<std::string> Person::baseFields() const {
+    // Abas apakšklases izmanto vienādu kopīgo lauku secību datu failos.
     return {std::to_string(id_), firstName_, lastName_, phone_};
 }

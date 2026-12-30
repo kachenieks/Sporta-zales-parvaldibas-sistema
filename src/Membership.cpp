@@ -39,6 +39,7 @@ const std::string& Membership::getEndDate() const { return endDate_; }
 double Membership::getPricePaid() const { return pricePaid_; }
 
 bool Membership::isActiveOn(const std::string& date) const {
+    // Abonements ir derīgs arī sākuma un beigu datumā.
     return date >= startDate_ && date <= endDate_;
 }
 
@@ -48,6 +49,7 @@ std::string Membership::describe(const std::string& planName) const {
 }
 
 std::string Membership::toRecord() const {
+    // Failā saglabājam vēsturisko samaksāto cenu.
     std::ostringstream price;
     price << std::fixed << std::setprecision(2) << pricePaid_;
     return Utils::joinStrings({std::to_string(id_), std::to_string(clientId_),
