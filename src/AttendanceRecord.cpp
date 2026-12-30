@@ -28,6 +28,7 @@ const std::string& AttendanceRecord::getCheckOut() const { return checkOut_; }
 
 std::string AttendanceRecord::getDate() const { return checkIn_.substr(0, 10); }
 
+// Tukšs aiziešanas laiks nozīmē, ka apmeklējums vēl nav pabeigts.
 bool AttendanceRecord::isInside() const { return checkOut_.empty(); }
 
 void AttendanceRecord::setCheckOut(const std::string& checkOut) {

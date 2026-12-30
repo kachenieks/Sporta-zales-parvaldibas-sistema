@@ -80,6 +80,7 @@ void TrainingSession::setTrainerId(int trainerId) {
 
 void TrainingSession::setCapacity(int capacity) {
     checkCapacity(capacity);
+    // Samazinot limitu, nedrīkst atstāt reģistrētus dalībniekus bez vietas.
     if (capacity < getParticipantCount()) {
         throw std::invalid_argument("Limits nevar būt mazāks par reģistrēto dalībnieku skaitu.");
     }

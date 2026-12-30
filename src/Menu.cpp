@@ -399,6 +399,7 @@ void Menu::safely(const std::function<void()>& action) const {
     try {
         action();
     } catch (const Utils::InputEndedError&) {
+        // Ievades beigas nododam main(), lai programma korekti aizvērtos.
         throw;
     } catch (const std::exception& error) {
         std::cout << "Kļūda: " << error.what() << "\n";

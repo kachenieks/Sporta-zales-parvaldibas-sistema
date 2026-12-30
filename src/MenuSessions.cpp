@@ -82,6 +82,7 @@ void Menu::editSession() {
         return;
     }
     std::cout << "Atstājiet lauku tukšu, lai saglabātu pašreizējo vērtību.\n";
+    // Rediģējam kopiju; oriģinālo nodarbību aizvietojam pēc pārbaužu izpildes.
     TrainingSession changed = *session;
     std::string value = Utils::readLine("Nosaukums [" + changed.getTitle() + "]: ");
     if (!value.empty()) {

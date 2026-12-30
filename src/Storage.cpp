@@ -77,6 +77,7 @@ void Storage::loadFile(const std::string& fileName, LoadReport& report,
     }
     std::string line;
     int lineNumber = 0;
+    // Viena bojāta rinda nedrīkst apturēt pārējo datu ielasīšanu.
     while (std::getline(input, line)) {
         ++lineNumber;
         line = Utils::trim(line);
@@ -102,6 +103,7 @@ void Storage::saveLines(const std::string& fileName, const std::vector<std::stri
     for (const std::string& line : lines) {
         output << line << '\n';
     }
+    // Pārbaudām rakstīšanu arī pēc izvades bufera iztukšošanas.
     output.flush();
     if (!output) {
         throw std::runtime_error("Kļūda rakstot failā: " + pathFor(fileName));

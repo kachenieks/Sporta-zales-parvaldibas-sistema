@@ -19,6 +19,7 @@ void GymSystem::addClient(const Client& client) {
         throw std::invalid_argument("Klients ar šādu ID jau eksistē.");
     }
     clients_.push_back(client);
+    // Pēc faila ielasīšanas turpinām numerāciju aiz lielākā ielasītā ID.
     nextClientId_ = std::max(nextClientId_, client.getId() + 1);
 }
 
@@ -483,6 +484,7 @@ double GymSystem::getPlanRevenue(int planId) const {
 }
 
 std::vector<std::pair<std::string, int>> GymSystem::getPopularSessions(std::size_t limit) const {
+    // Vienāda nosaukuma nodarbību reģistrācijas summējam vienā ierakstā.
     std::map<std::string, int> registrations;
     for (const TrainingSession& session : sessions_) {
         registrations[session.getTitle()] += session.getParticipantCount();
