@@ -410,6 +410,20 @@ std::vector<const AttendanceRecord*> GymSystem::getClientAttendance(int clientId
     return result;
 }
 
+std::vector<const AttendanceRecord*> GymSystem::getAttendanceByDate(const std::string& date) const {
+    if (!Utils::isValidDate(date)) {
+        throw std::invalid_argument("Datums nav korekts.");
+    }
+    std::vector<const AttendanceRecord*> result;
+    for (const AttendanceRecord& record : attendance_) {
+        // Ierašanās datums nosaka, pie kuras dienas apmeklējums pieder.
+        if (record.getDate() == date) {
+            result.push_back(&record);
+        }
+    }
+    return result;
+}
+
 std::vector<const AttendanceRecord*> GymSystem::getClientsInside() const {
     std::vector<const AttendanceRecord*> result;
     for (const AttendanceRecord& record : attendance_) {

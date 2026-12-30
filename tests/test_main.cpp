@@ -385,6 +385,10 @@ void testAttendanceInSystem() {
     gym.checkIn(1, "2026-03-11 10:00");
     assert(gym.getClientAttendance(1).size() == 2);
     assert(gym.getAttendance().size() == 2);
+    assert(gym.getAttendanceByDate("2026-03-10").size() == 1);
+    assert(gym.getAttendanceByDate("2026-03-11").size() == 1);
+    assert(gym.getAttendanceByDate("2026-03-12").empty());
+    assert(throwsInvalidArgument([&gym] { gym.getAttendanceByDate("2026-02-30"); }));
     // Pēc abonementa beigām ieeja nav atļauta.
     gym.checkOut(1, "2026-03-11 11:00");
     assert(throwsInvalidArgument([&gym] { gym.checkIn(1, "2026-04-15 10:00"); }));

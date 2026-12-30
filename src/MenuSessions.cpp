@@ -34,12 +34,14 @@ void Menu::attendanceMenu() {
                   << "2. Reģistrēt klienta aiziešanu\n"
                   << "3. Klienta apmeklējumu vēsture\n"
                   << "4. Šobrīd zālē esošie klienti\n"
+                  << "5. Apmeklējumi pēc datuma\n"
                   << "0. Atpakaļ\n";
-        switch (Utils::readInt("Izvēle: ", 0, 4)) {
+        switch (Utils::readInt("Izvēle: ", 0, 5)) {
             case 1: safely([this] { checkIn(); }); break;
             case 2: safely([this] { checkOut(); }); break;
             case 3: safely([this] { showClientAttendance(); }); break;
             case 4: safely([this] { showClientsInside(); }); break;
+            case 5: safely([this] { showAttendanceByDate(); }); break;
             default: return;
         }
     }
@@ -212,6 +214,19 @@ void Menu::showClientAttendance() const {
     }
     std::cout << "Apmeklējumu skaits: " << records.size() << "\n";
     for (const AttendanceRecord* record : records) {
+        std::cout << record->describe() << "\n";
+    }
+}
+
+void Menu::showAttendanceByDate() const {
+    std::string date = Utils::readDate("Datums (GGGG-MM-DD): ");
+    auto records = gym_.getAttendanceByDate(date);
+    std::cout << "Apmeklējumu skaits: " << records.size() << "\n";
+    for (const AttendanceRecord* record : records) {
+        const Client* client = gym_.findClient(record->getClientId());
+        if (client != nullptr) {
+            std::cout << client->getFullName() << ": ";
+        }
         std::cout << record->describe() << "\n";
     }
 }

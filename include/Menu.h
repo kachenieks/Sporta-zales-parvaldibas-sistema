@@ -60,6 +60,7 @@ private:
     void checkIn();
     void checkOut();
     void showClientAttendance() const;
+    void showAttendanceByDate() const;
     void showClientsInside() const;
 
     void showStatistics() const;

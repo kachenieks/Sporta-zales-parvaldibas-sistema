@@ -121,6 +121,8 @@ public:
     void addAttendance(const AttendanceRecord& record);
 
     std::vector<const AttendanceRecord*> getClientAttendance(int clientId) const;
+    /** Atgriež visus apmeklējumus, kuru ierašanās datums sakrīt ar norādīto. */
+    std::vector<const AttendanceRecord*> getAttendanceByDate(const std::string& date) const;
     std::vector<const AttendanceRecord*> getClientsInside() const;
     const std::vector<AttendanceRecord>& getAttendance() const;
 
