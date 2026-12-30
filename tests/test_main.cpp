@@ -308,6 +308,20 @@ void testRevenueAndPopularSessions() {
     assert(gym.getPopularSessions(1).size() == 1);
 }
 
+void testTrainerSearch() {
+    GymSystem gym;
+    fillBasicData(gym);
+    gym.createTrainer("Laura", "Kalnina", "20000003", "Pilates");
+    assert(gym.searchTrainers("PILATES").size() == 1);
+    auto byName = gym.searchTrainers("Laura");
+    assert(byName.size() == 1 && byName.front()->getId() == 2);
+    auto byId = gym.searchTrainers("1");
+    assert(byId.size() == 1 && byId.front()->getId() == 1);
+    assert(gym.searchTrainers("20000003").size() == 1);
+    assert(gym.searchTrainers("neeksiste").empty());
+    assert(gym.searchTrainers(" ").empty());
+}
+
 void testSessionsInSystem() {
     GymSystem gym;
     fillBasicData(gym);
@@ -489,6 +503,7 @@ int main() {
     testMembershipsInSystem();
     testRevenueAndPopularSessions();
     testSessionsInSystem();
+    testTrainerSearch();
     testRemoveClientCascade();
     testAttendanceInSystem();
     testStorageRoundTrip();

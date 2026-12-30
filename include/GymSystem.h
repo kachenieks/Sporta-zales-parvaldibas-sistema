@@ -79,6 +79,8 @@ public:
                       const std::string& phone, const std::string& specialization);
     void addTrainer(const Trainer& trainer);
     const Trainer* findTrainer(int id) const;
+    /** Meklē trenerus pēc ID, vārda, tālruņa vai specializācijas. */
+    std::vector<const Trainer*> searchTrainers(const std::string& query) const;
     void updateTrainer(const Trainer& trainer);
 
     /** Dzēš treneri. Nedrīkst dzēst treneri, kuram ir piesaistītas nodarbības. */

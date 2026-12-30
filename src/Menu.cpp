@@ -83,14 +83,16 @@ void Menu::trainerMenu() {
                   << "4. Treneru saraksts\n"
                   << "5. Trenera nodarbības\n"
                   << "6. Piesaistīt treneri nodarbībai\n"
+                  << "7. Meklēt treneri\n"
                   << "0. Atpakaļ\n";
-        switch (Utils::readInt("Izvēle: ", 0, 6)) {
+        switch (Utils::readInt("Izvēle: ", 0, 7)) {
             case 1: safely([this] { addTrainer(); }); break;
             case 2: safely([this] { editTrainer(); }); break;
             case 3: safely([this] { deleteTrainer(); }); break;
             case 4: safely([this] { listTrainers(); }); break;
             case 5: safely([this] { showTrainerSessions(); }); break;
             case 6: safely([this] { assignTrainerToSession(); }); break;
+            case 7: safely([this] { searchTrainers(); }); break;
             default: return;
         }
     }
@@ -363,6 +365,18 @@ void Menu::listTrainers() const {
     }
     for (const Trainer& trainer : gym_.getTrainers()) {
         std::cout << trainer.describe() << "\n";
+    }
+}
+
+void Menu::searchTrainers() const {
+    std::string query = Utils::readNonEmpty("Meklēt treneri: ");
+    auto matches = gym_.searchTrainers(query);
+    if (matches.empty()) {
+        std::cout << "Treneri netika atrasti.\n";
+        return;
+    }
+    for (const Trainer* trainer : matches) {
+        std::cout << trainer->describe() << "\n";
     }
 }
 

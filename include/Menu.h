@@ -46,6 +46,7 @@ private:
     void editTrainer();
     void deleteTrainer();
     void listTrainers() const;
+    void searchTrainers() const;
     void showTrainerSessions() const;
 
     void createSession();

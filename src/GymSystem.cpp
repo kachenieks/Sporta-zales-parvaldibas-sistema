@@ -233,6 +233,24 @@ const Trainer* GymSystem::findTrainer(int id) const {
     return found == trainers_.end() ? nullptr : &*found;
 }
 
+std::vector<const Trainer*> GymSystem::searchTrainers(const std::string& query) const {
+    std::vector<const Trainer*> result;
+    std::string text = Utils::trim(query);
+    if (text.empty()) {
+        return result;
+    }
+    for (const Trainer& trainer : trainers_) {
+        // Meklējam gan personas datos, gan specializācijas tekstā.
+        if (std::to_string(trainer.getId()) == text ||
+            Utils::containsIgnoreCase(trainer.getFullName(), text) ||
+            Utils::containsIgnoreCase(trainer.getPhone(), text) ||
+            Utils::containsIgnoreCase(trainer.getSpecialization(), text)) {
+            result.push_back(&trainer);
+        }
+    }
+    return result;
+}
+
 void GymSystem::updateTrainer(const Trainer& trainer) {
     auto found = std::find_if(trainers_.begin(), trainers_.end(), [&trainer](const Trainer& item) {
         return item.getId() == trainer.getId();
