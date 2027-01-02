@@ -69,6 +69,8 @@ classDiagram
         +registerClient(sessionId, clientId)
         +checkIn(clientId, dateTime) int
         +getTotalRevenue() double
+        +searchTrainers(query) vector
+        +getAttendanceByDate(date) vector
     }
     class Storage {
         +load(gym) LoadReport

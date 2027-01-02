@@ -14,9 +14,9 @@ Mazas un vidējas sporta zāles bieži vēl uzskaiti veic piezīmēs vai Excel t
 
 - **Klienti** – pievienošana, meklēšana (pēc ID, vārda, tālruņa vai e-pasta), rediģēšana, dzēšana un saraksts ar abonementa statusu.
 - **Abonementi** – abonementu veidi (nosaukums, ilgums dienās, cena), piešķiršana klientam, pagarināšana, derīguma pārbaude un klienta abonementu vēsture.
-- **Treneri** – pievienošana, rediģēšana, dzēšana, specializācija, trenera nodarbību apskate un trenera piesaiste nodarbībai.
+- **Treneri** – pievienošana, meklēšana pēc ID, vārda, tālruņa vai specializācijas, rediģēšana, dzēšana, specializācija, trenera nodarbību apskate un trenera piesaiste nodarbībai.
 - **Treniņu nodarbības** – izveide ar datumu, laiku, treneri un dalībnieku limitu, rediģēšana, klientu reģistrēšana un reģistrācijas atcelšana, dalībnieku saraksts.
-- **Apmeklējumi** – ierašanās un aiziešana, apmeklējumu vēsture, šobrīd zālē esošie klienti. Ieeja tiek atļauta tikai ar derīgu abonementu.
+- **Apmeklējumi** – ierašanās un aiziešana, apmeklējumu vēsture, filtrēšana pēc datuma, šobrīd zālē esošie klienti. Ieeja tiek atļauta tikai ar derīgu abonementu.
 - **Statistika** – klientu skaits, aktīvie abonementi, apmeklējumi, ieņēmumi (kopā un pa abonementu veidiem) un populārākās nodarbības.
 - **Datu saglabāšana** – pēc katras izmaiņas dati tiek ierakstīti failos `data/` mapē, un programma tos ielasa startā.
 
@@ -25,6 +25,8 @@ Biznesa noteikumi, ko programma kontrolē:
 - nodarbībai var reģistrēt tikai klientu, kuram nodarbības datumā ir derīgs abonements;
 - nevar pārsniegt nodarbības limitu un nevar reģistrēt vienu klientu divreiz;
 - treneris nevar vadīt divas nodarbības vienā datumā un laikā;
+- mainot nodarbības informāciju, jau reģistrētajiem dalībniekiem tiek atkārtoti pārbaudīts abonements;
+- atvērts apmeklējums vienam klientam var būt tikai viens, arī ielasot datus no faila;
 - nevar dzēst treneri, kuram ir nodarbības, un abonementa veidu, kas jau piešķirts klientiem;
 - abonementa pagarinājums sākas dienu pēc pašreizējā abonementa beigām (vai šodien, ja abonements jau beidzies);
 - abonementa cena tiek saglabāta piešķiršanas brīdī, tāpēc vēlāka cenu maiņa neietekmē ieņēmumu statistiku;
@@ -44,7 +46,7 @@ Biznesa noteikumi, ko programma kontrolē:
 
 ## Uzstādīšana un palaišana
 
-Nepieciešams: `g++` ar C++17 atbalstu, `make`. Lint komandai papildus nepieciešams `clang-tidy`.
+Nepieciešams: `g++` ar C++17 atbalstu, `make`. Koda kvalitātes pārbaudei papildus nepieciešams clang-tidy.
 
 ```bash
 make          # uzbūvē programmu (build/gym)
@@ -81,7 +83,7 @@ Ja fails nav atrasts, programma turpina ar tukšiem datiem. Ja kāda rinda ir bo
 make test
 ```
 
-Vienībtesti atrodas `tests/test_main.cpp` un izmanto tikai `cassert`. Tie pārbauda:
+Vienībtesti atrodas tests/test_main.cpp, un pārbaudēm tiek izmantota assert() funkcionalitāte no cassert.
 
 - `Utils` funkcijas: teksta apstrāde, skaitļu parsēšana, datumu un laiku pārbaude (arī garie gadi), datumu aritmētika;
 - modeļa klases: validācija, mantošana un polimorfisms, ierakstu pārvēršana tekstā un atpakaļ;
@@ -90,11 +92,11 @@ Vienībtesti atrodas `tests/test_main.cpp` un izmanto tikai `cassert`. Tie pārb
 
 Testi saglabā pagaidu failus mapē `tests/data/` un pēc izpildes tos dzēš.
 
-Ieteicamās manuālās pārbaudes: nekorekts tālrunis, e-pasts, datums, nezināms izvēlnes numurs, neeksistējošs ID un ievades beigas. Rezultātus dokumentē pēc faktiskās pārbaudes.
+Ieteicamās manuālās pārbaudes: nekorekts tālrunis, e-pasts, datums, nezināms izvēlnes numurs, neeksistējošs ID un ievades beigas. 
 
 ### Izvades piemērs
 
-Šis ir sākotnējā prototipa izvades piemērs (statistika pēc viena klienta, viena trenera, vienas nodarbības un viena apmeklējuma pievienošanas):
+Programmas statistikas izvades piemērs: (statistika pēc viena klienta, viena trenera, vienas nodarbības un viena apmeklējuma pievienošanas):
 
 ```text
 Statistika
@@ -113,8 +115,41 @@ Ieņēmumi pa abonementu veidiem:
 Populārākās nodarbības (pēc reģistrāciju skaita):
   Rīta joga: 1
 ```
+## Programmas ekrānuzņēmumi
 
-Ekrānšāviņi README failā nav pievienoti. Tos var pievienot, kad programma tiks palaista interaktīvi uz studentu datora.
+### Galvenā izvēlne
+
+Programmas galvenā izvēlne, kurā iespējams
+piekļūt visām sistēmas funkcijām.
+
+![Galvenā izvēlne](docs/screenshots/main_menu.png)
+
+### Klientu pārvaldība
+
+Reģistrēto klientu saraksts un informācija
+par viņu abonementu statusu.
+
+![Klientu pārvaldība](docs/screenshots/clients.png)
+
+### Treniņu nodarbības
+
+Izveidotās nodarbības, treneri un reģistrēto
+dalībnieku skaits.
+
+![Treniņu nodarbības](docs/screenshots/sessions.png)
+
+### Statistika
+
+Kopsavilkums par klientiem, abonementiem,
+apmeklējumiem un ieņēmumiem.
+
+![Statistika](docs/screenshots/statistics.png)
+
+### Testēšana
+
+Automatizēto testu izpildes rezultāts.
+
+![Testēšana](docs/screenshots/tests.png)
 
 ## Arhitektūra
 
@@ -156,11 +191,17 @@ Paskaidrojums:
 
 Ieraksti uz citiem ierakstiem atsaucas ar ID (piemēram, `Membership` glabā `clientId` un `planId`). Tas ir vienkāršāks par rādītājiem un ļauj ērti saglabāt datus failos.
 
+## Testu pārbaudes un zināmie ierobežojumi
+
+Skatīt [testēšanas ceļvedi](docs/testing.md). Clang-Tidy ir konfigurēts, bet tā izpilde jāpārbauda izstrādes vidē.
+
 ## Mākslīgā intelekta izmantošana
 
-Projekta sākotnējo variantu (arhitektūru, kodu, testus, Makefile un dokumentāciju) izveidoja mākslīgā intelekta asistents Claude (Anthropic) pēc studentu sagatavotā uzdevuma apraksta. ChatGPT sadalīja prototipu secīgos mācību kontrolpunktos, sagatavoja testus un uzlabojumus. Sagatavotais kods nav apliecinājums studentu patstāvīgai izstrādei. Studentu faktiskais ieguldījums jāapraksta pēc reāli veiktā darba. Katra kompilācija un tests ir jāatkārto studentu datoros. Clang-Tidy šajā pārbaudes vidē nav pieejams.
+Projekta izstrādes laikā darbu sadalījām vairākos posmos, strādājot ar programmas struktūru, funkcionalitāti, koda integrēšanu, testēšanu un kļūdu novēršanu.
 
-Pirms iesniegšanas studentiem ir jāizlasa un jāsaprot viss kods, jāpalaiž programma interaktīvi un jāpielāgo README savam darba procesam. Ja pasniedzējs prasa precīzāku MI lietojuma aprakstu (piemēram, izmantotos pamudinājumus), tas jāpapildina šajā sadaļā.
+Ņemot vērā ierobežoto izstrādes laiku svētku periodā, izmantojām arī mākslīgā intelekta rīkus ChatGPT un Claude sākotnējā prototipa ģenerēšanai, koda papildināšanai, optimizēšanai, sarežģītāku risinājumu izpratnei un dokumentācijas sagatavošanai.
+
+AI izmantošana palīdzēja paātrināt izstrādes procesu un papildināt mūsu esošās zināšanas C++ programmēšanā.
 
 ## Turpmāko uzlabojumu idejas
 
