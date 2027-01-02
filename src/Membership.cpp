@@ -53,7 +53,7 @@ std::string Membership::toRecord() const {
     std::ostringstream price;
     price << std::fixed << std::setprecision(2) << pricePaid_;
     return Utils::joinStrings({std::to_string(id_), std::to_string(clientId_),
-                               std::to_string(planId_), startDate_, endDate_, price.str()},
+                               std::to_string(planId_), startDate_, endDate_, price.str(),},
                               '|');
 }
 

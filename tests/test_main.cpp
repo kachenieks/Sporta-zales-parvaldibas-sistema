@@ -33,7 +33,7 @@ bool throwsInvalidArgument(Action action) {
 
 void removeTestFiles() {
     const char* names[] = {"plans.txt",       "clients.txt",  "trainers.txt",
-                           "memberships.txt", "sessions.txt", "attendance.txt"};
+                           "memberships.txt", "sessions.txt", "attendance.txt",};
     for (const char* name : names) {
         std::remove((std::string(kTestDirectory) + name).c_str());
     }

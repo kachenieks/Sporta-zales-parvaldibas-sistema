@@ -121,7 +121,7 @@ std::string TrainingSession::describe(const std::string& trainerName) const {
 std::string TrainingSession::toRecord() const {
     return Utils::joinStrings({std::to_string(id_), title_, date_, time_,
                                std::to_string(trainerId_), std::to_string(capacity_),
-                               Utils::joinInts(participants_, ',')},
+                               Utils::joinInts(participants_, ','),},
                               '|');
 }
 

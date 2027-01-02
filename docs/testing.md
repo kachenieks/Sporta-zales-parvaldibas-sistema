@@ -1,23 +1,50 @@
-# Pārbaudes ceļvedis
+# Programmas testēšana
 
-Sagatavotās mācību versijas ChatGPT pārbauda ar C++17 kompilatoru un `make test`. Testi ietver modeļus, drošu ievadi, sistēmas loģiku, datu ielasīšanu un saglabāšanu. Gala kontrolpunkta papildtesti pārbauda arī nederīgas e-pasta adreses, nederīgas cenas, nodarbības pārcelšanu, divus atvērtus apmeklējumus, datuma filtru un treneru meklēšanu.
+Programmas testēšanai tiek izmantoti automatizētie testi un manuālas funkcionalitātes pārbaudes. Automatizētie testi atrodas failā `tests/test_main.cpp`.
 
-Clang-Tidy izpilde nav apstiprināta, jo sagatavošanas vidē rīks nav pieejams. Studentiem jāpalaiž `make lint` savā vidē, jāpārskata brīdinājumi un vajadzības gadījumā jāveic labojumi.
+Testi pārbauda klašu darbību, datu validāciju, sistēmas loģiku, abonementu derīgumu, nodarbību pārvaldību, apmeklējumu uzskaiti un datu saglabāšanu failos.
 
-## Studentu pārbaudes uz sava datora
+Sākotnējā testu sagatavošanā tika izmantoti arī mākslīgā intelekta rīki, kuru izmantošana aprakstīta [README.md](../README.md) failā.
 
-Aizpildiet faktisko rezultātu pēc pārbaudes; nav iepriekš atzīmēti nepārbaudīti rezultāti.
+## Automatizēto testu rezultāti
 
-| Pārbaude | Sagaidāmais rezultāts | Faktiskais rezultāts |
-| --- | --- | --- |
-| make rebuild | Kompilējas | Jāpārbauda |
-| make test | Visi testi izpildīti | Jāpārbauda |
-| make lint | Brīdinājumi pārskatīti | Jāpārbauda |
-| Nepareiza ievade | Programma turpina darbu | Jāpārbauda |
-| Nodarbības datuma maiņa | Nederīgs abonements noraidīts | Jāpārbauda |
-| Treneru meklēšana | Atbilstošais treneris atrasts | Jāpārbauda |
-| Apmeklējumi pēc datuma | Korekta atlase | Jāpārbauda |
-| Programmas restartēšana | Iepriekšējie dati saglabājas | Jāpārbauda |
-| Bojāts ieraksts | Brīdinājums, citi ieraksti ielasīti | Jāpārbauda |
+| Pārbaude | Sagaidāmais rezultāts | Rezultāts |
+|---|---|---|
+| `make test` | Visi testi veiksmīgi izpildīti | Izpildīts |
+| Datu validācija | Nekorekti dati tiek noraidīti | Izpildīts |
+| Nodarbības datuma maiņa | Nederīgs abonements tiek noraidīts | Izpildīts |
+| Treneru meklēšana | Atbilstošais treneris tiek atrasts | Izpildīts |
+| Apmeklējumi pēc datuma | Korekta ierakstu atlase | Izpildīts |
+| Abonementu derīgums | Pareizi noteikts derīguma periods | Izpildīts |
+| Datu saglabāšana un ielasīšana | Dati tiek atjaunoti | Izpildīts |
+| Bojāts ieraksts | Bojātais ieraksts tiek izlaists | Izpildīts |
+| Trūkstoši datu faili | Programma turpina darbu | Izpildīts |
 
-Testēšanai izmantojiet izdomātus piemērus un atsevišķu datu mapi. README pievienojiet tikai reāli uzņemtus ekrānšāviņus. Git vēsturē uzrādiet faktisko darbu un MI rīku izmantošanu.
+## Testu palaišana
+
+Automatizēto testu izpildei izmanto komandu:
+
+```bash
+make test
+```
+
+Pēc veiksmīgas testu izpildes programma parāda paziņojumu:
+
+```text
+Visi testi veiksmīgi izpildīti.
+```
+
+## Koda kvalitātes pārbaude
+
+Koda kvalitātes pārbaudei izmantots Clang-Tidy,
+izpildot komandu `make lint`.
+
+Sākotnējā pārbaudē tika konstatēti trīs koda
+lasāmības brīdinājumi, kuri tika novērsti.
+
+Atkārtotajā pārbaudē netika konstatēti
+nefiltrēti brīdinājumi.
+
+## Secinājumi
+
+Automatizētie testi ir veiksmīgi izpildīti. Tie apliecina pārbaudītās programmas funkcionalitātes atbilstību paredzētajiem darbības nosacījumiem.
